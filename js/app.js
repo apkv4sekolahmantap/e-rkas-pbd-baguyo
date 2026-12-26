@@ -1614,7 +1614,8 @@ async function submitLogin(form) {
   const sandi = $('#loginSandi').value;
   const err = $('#loginEmailErr');
   err.textContent = '';
-  if (!cocokEmail(email)) { err.textContent = 'Format email tidak valid. Gunakan domain sekolah (.sch.id) yang terdaftar.'; $('#loginEmail').classList.add('is-err'); return; }
+  const valid = cocokEmail(email) || /^[a-z0-9._-]{3,}$/.test(email);
+  if (!valid) { err.textContent = 'Masukkan username atau email yang terdaftar.'; $('#loginEmail').classList.add('is-err'); return; }
   $('#loginEmail').classList.remove('is-err');
   if (!sandi) return notif('Kata sandi wajib diisi.', 'error');
   const btn = $('#btnLogin');
