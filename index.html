@@ -1,69 +1,236 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>E-RKAS PBD BAGUYO</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}body{margin:0;font:15px 'Plus Jakarta Sans',sans-serif;background:#FBF3F5;color:#2B1219}
-[hidden]{display:none!important}h1{color:#6D1F37;font-size:24px}
-button,input,select{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #E8D3D9}
-button{background:#6D1F37;color:#fff;cursor:pointer}button.g{background:#fff;color:#6D1F37}
-.card{background:#fff;border:1px solid #E8D3D9;border-radius:12px;padding:20px;margin-bottom:16px}
-#login{max-width:380px;margin:8vh auto;padding:16px}label{display:block;margin-bottom:10px;text-transform:capitalize}label>*{width:100%;margin-top:4px}
-nav{position:fixed;inset:0 auto 0 0;width:220px;background:#4A1224;padding:16px;display:flex;flex-direction:column;gap:4px;color:#fff;overflow:auto}
-nav a{color:#fff;text-decoration:none;padding:11px 12px;border-radius:8px;text-transform:capitalize;white-space:nowrap}nav a.on{background:#6D1F37;box-shadow:inset 3px 0 #D4A017}
-main{margin-left:220px;padding:24px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #E8D3D9;text-align:left}th{background:#FBF3F5;text-transform:capitalize}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.kpi b{display:block;font-size:24px}
-@media(max-width:760px){nav{inset:auto 0 0 0;width:auto;flex-direction:row}main{margin:0;padding:16px 16px 90px}}
-</style>
-<div id="login"><form class="card"><h1>E-RKAS PBD BAGUYO</h1><p>Dari Rapor Pendidikan sampai anggaran, dalam satu alur.</p>
-<label>Username<input name="email" autocapitalize="none" autocomplete="username" required></label><label>Kata sandi<input name="sandi" type="password" required></label><button>Masuk</button></form></div>
-<div id="app" hidden><nav></nav><main></main></div><div id="msg" role="status" style="position:fixed;top:12px;right:12px"></div>
-<script src="config.js"></script>
-<script>
-const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'), rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
-const F={profil:'npsn,nama,visi,misi,kepala_sekolah',rapor:'tahun,indikator,skor,capaian',refleksi:'id_rapor,akar_masalah,prioritas',rkjm:'periode_awal,tujuan,sasaran,target',rkt:'tahun,id_rkjm,id_refleksi,kegiatan,pj,jadwal',rkas:'id_rkt,kode_rekening,uraian,volume,satuan,harga,jumlah,sumber_dana'};
-const W={profil:['operator'],rapor:['operator'],refleksi:['operator','kepsek','guru'],rkjm:['operator','kepsek'],rkt:['operator','kepsek','guru'],rkas:['operator']};
-const REF={id_rapor:['rapor','indikator'],id_rkjm:['rkjm','sasaran'],id_refleksi:['refleksi','akar_masalah'],id_rkt:['rkt','kegiatan']};
-let S=JSON.parse(localStorage.getItem('erkas1')||'null'), last=0, edit=null;
-const keep=()=>localStorage.setItem('erkas1',JSON.stringify(S));
-const say=t=>{$('#msg').innerHTML=t?'<div class="card">'+esc(t)+'</div>':'';if(t)setTimeout(()=>say(''),4000)};
-async function call(body){
-  const r=await (await fetch(GAS_URL,{method:'POST',body:JSON.stringify({token:S&&S.token,...body}),signal:AbortSignal.timeout(30000)})).json();
-  if(!r.ok){if(r.error==='SESI')logout();throw Error(r.error==='SESI'?'Sesi berakhir, silakan masuk lagi':r.error)}
-  return r.data;
-}
-function logout(){localStorage.removeItem('erkas1');S=null;show()}
-const label=(k,v)=>REF[k]?(S.db[REF[k][0]].find(r=>r.id===v)||{})[REF[k][1]]||'-':['harga','jumlah'].includes(k)?rp(v):v;
-function show(){
-  $('#login').hidden=!!S;$('#app').hidden=!S;if(!S)return;
-  const page=F[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
-  $('nav').innerHTML=['dashboard',...Object.keys(F)].map(p=>`<a href="#${p}" class="${p===page?'on':''}">${p}</a>`).join('')+'<a href="#" onclick="logout()">Keluar</a>';
-  if(page==='dashboard'){
-    const sum=S.db.rkas.reduce((a,r)=>a+Number(r.jumlah),0), linked=S.db.rkt.filter(r=>r.id_refleksi).length;
-    $('main').innerHTML=`<h1>Halo, ${esc(S.user.nama)}</h1><div class="kpi">${[['Total RKAS',rp(sum)],['Indikator Rapor',S.db.rapor.length],['Kegiatan RKT',S.db.rkt.length],['Terhubung ke masalah',linked]].map(x=>`<div class="card">${x[0]}<b>${x[1]}</b></div>`).join('')}</div><form id="ps" class="card"><b>Ganti sandi</b><label>Sandi lama<input name="lama" type="password" required></label><label>Sandi baru<input name="baru" type="password" minlength="8" required></label><button>Ganti</button></form>`;return;
-  }
-  const cs=F[page].split(','), can=W[page].includes(S.user.peran);
-  $('main').innerHTML=`<h1 style="text-transform:capitalize">${page}</h1>`+(can?`<form id="f" class="card">${cs.filter(k=>k!=='jumlah').map(k=>`<label>${k.replace(/_/g,' ')}${REF[k]?`<select name="${k}"><option value="">Pilih</option>${S.db[REF[k][0]].map(r=>`<option value="${esc(r.id)}">${esc(r[REF[k][1]])}</option>`).join('')}</select>`:`<input name="${k}">`}</label>`).join('')}<button>Simpan</button></form>`:'')+
-  `<div class="card"><input id="cari" placeholder="Cari..." aria-label="Cari"><div class="scroll"><table><tr>${cs.map(k=>`<th>${k.replace(/^id_/,'').replace(/_/g,' ')}</th>`).join('')}<th></th></tr>${S.db[page].map(r=>`<tr>${cs.map(k=>`<td>${esc(label(k,r[k]))}</td>`).join('')}<td>${can?`<button class="g" data-e="${esc(r.id)}">Ubah</button> <button class="g" data-h="${esc(r.id)}">Hapus</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9">Belum ada data.</td></tr>'}</table></div></div>`;
-  edit=null;
-}
-async function sync(){ // tampil dari cache, segarkan di latar
-  if(!S||Date.now()-last<60000)return;last=Date.now();
-  try{const db=await call({action:'muat'});if(S&&JSON.stringify(db)!==JSON.stringify(S.db)){S.db=db;keep();if(!document.querySelector('#f :focus'))show()}}catch(e){say(e.message)}
-}
-document.addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,b=f.querySelector('button'),d=Object.fromEntries(new FormData(f)),page=location.hash.slice(1);b.disabled=true;
-  try{
-    if(f.id==='ps'){await call({action:'sandi',...d});f.reset();say('Sandi diganti')}
-    else if(f.id!=='f'){S=await call({action:'login',...d});last=Date.now();keep();f.reset();show()}
-    else{f.dataset.id=f.dataset.id||edit||crypto.randomUUID();S.db[page]=await call({action:'simpan',tabel:page,data:{...d,id:f.dataset.id}});keep();show();say('Tersimpan')}
-  }catch(x){say(x.message)}
-  b.disabled=false;
-});
-document.addEventListener('input',e=>{if(e.target.id==='cari')document.querySelectorAll('tr').forEach((r,i)=>r.hidden=i>0&&!r.textContent.toLowerCase().includes(e.target.value.toLowerCase()))});
-document.addEventListener('click',async e=>{
-  const {e:u,h}=e.target.dataset,page=location.hash.slice(1);
-  if(u){edit=u;const r=S.db[page].find(x=>x.id===u),f=$('#f');delete f.dataset.id;for(const el of f.elements)if(el.name)el.value=r[el.name];f.scrollIntoView()}
-  if(h&&confirm('Hapus data ini?'))try{S.db[page]=await call({action:'hapus',tabel:page,data:{id:h}});keep();show()}catch(x){say(x.message)}
-});
-onhashchange=()=>{show();sync()};show();sync();
-</script>
+<!DOCTYPE html>
+<html class="light" lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-RKAS PBD — Perencanaan &amp; Anggaran Sekolah Berbasis Data</title>
+  <meta name="description" content="E-RKAS PBD: pendamping ARKAS untuk menyusun RKJM, RKT/RKS, dan RKAS terhubung dengan Rapor Pendidikan."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ===================== SPLASH ===================== -->
+<div id="splash" class="splash"><div class="spinner"></div></div>
+
+<!-- ===================== LANDING PAGE ===================== -->
+<section id="landing" class="page hidden">
+  <header class="land-nav">
+    <div class="brand">
+      <span class="brand-mark material-symbols-outlined">account_balance</span>
+      <span class="brand-text">E-RKAS PBD</span>
+    </div>
+    <div class="land-nav-actions">
+      <a class="btn btn-ghost" href="#alur">Pelajari Alur Kerja</a>
+      <button class="btn btn-primary" data-act="ke-login"><span class="material-symbols-outlined">login</span>Masuk</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Perencanaan &amp; Anggaran Sekolah Terintegrasi Rapor Pendidikan</span>
+      <h1>Perencanaan &amp; Anggaran Sekolah Berbasis Data</h1>
+      <p class="lead">Platform resmi pendamping ARKAS (bukan pengganti) yang membantu satuan pendidikan menyusun RKJM, RKT/RKS, hingga rincian RKAS secara runtut, transparan, dan berbasis data capaian Rapor Pendidikan.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" data-act="ke-login"><span class="material-symbols-outlined">login</span>Masuk ke Aplikasi</button>
+        <a class="btn btn-outline btn-lg" href="#alur"><span class="material-symbols-outlined">expand_more</span>Pelajari Alur Kerja</a>
+      </div>
+    </div>
+    <div class="hero-card card">
+      <div class="trace-head">
+        <span class="material-symbols-outlined">verified</span>
+        <div>
+          <div class="trace-title">Ketertelusuran Data (Traceability)</div>
+          <div class="trace-sub">Rantai Perencanaan PBD</div>
+        </div>
+        <span class="pill pill-ok">Terhubung</span>
+      </div>
+      <div class="trace-step">
+        <span class="material-symbols-outlined">analytics</span>
+        <div class="grow">
+          <div class="step-title">Rapor Pendidikan (Indikator)</div>
+          <div class="step-sub">Capaian Literasi, Numerasi &amp; Karakter</div>
+        </div>
+        <span class="chip chip-sedang">Sedang</span>
+      </div>
+      <div class="trace-arrow material-symbols-outlined">arrow_downward</div>
+      <div class="trace-step">
+        <span class="material-symbols-outlined">fact_check</span>
+        <div class="grow">
+          <div class="step-title">Akar Masalah</div>
+          <div class="step-sub">Identifikasi &amp; Refleksi Benahi</div>
+        </div>
+      </div>
+      <div class="trace-arrow material-symbols-outlined">arrow_downward</div>
+      <div class="trace-step">
+        <span class="material-symbols-outlined">event_note</span>
+        <div class="grow">
+          <div class="step-title">RKT</div>
+          <div class="step-sub">Rencana Kerja Tahunan Sekolah</div>
+        </div>
+      </div>
+      <div class="trace-arrow material-symbols-outlined">arrow_downward</div>
+      <div class="trace-step">
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <div class="grow">
+          <div class="step-title">RKAS</div>
+          <div class="step-sub">Rincian Anggaran Siap Input ARKAS</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="alur" class="land-section">
+    <div class="section-head">
+      <span class="eyebrow">Metodologi PBD</span>
+      <h2>Empat Langkah Kerja</h2>
+      <p>Alur terstruktur dari pembacaan data rapor hingga realisasi anggaran yang akuntabel dan mudah diaudit.</p>
+    </div>
+    <div class="steps-grid">
+      <article class="card step-card">
+        <div class="step-num">01</div>
+        <span class="material-symbols-outlined">upload_file</span>
+        <h3>Impor Rapor Pendidikan</h3>
+        <p>Unggah data Rapor Pendidikan sekolah untuk memetakan indikator capaian Baik, Sedang, dan Kurang secara otomatis.</p>
+      </article>
+      <article class="card step-card">
+        <div class="step-num">02</div>
+        <span class="material-symbols-outlined">fact_check</span>
+        <h3>Identifikasi &amp; Refleksi</h3>
+        <p>Tentukan akar masalah prioritas dan rumuskan program benahi bersama Tim Pengembang Sekolah (TPS).</p>
+      </article>
+      <article class="card step-card">
+        <div class="step-num">03</div>
+        <span class="material-symbols-outlined">calendar_month</span>
+        <h3>Susun RKJM &amp; RKT/RKS</h3>
+        <p>Tuangkan hasil refleksi ke dalam rencana jangka menengah (4 tahunan) dan rencana kerja tahunan sekolah.</p>
+      </article>
+      <article class="card step-card">
+        <div class="step-num">04</div>
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <h3>Rinci RKAS &amp; Realisasi</h3>
+        <p>Susun rincian belanja, ajukan persetujuan, pantau realisasi anggaran, dan ekspor dokumen siap input ARKAS.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="land-section land-alt">
+    <div class="section-head">
+      <span class="eyebrow">Kolaborasi Ekosistem Sekolah</span>
+      <h2>Peran Pengguna</h2>
+      <p>Hak akses dan tanggung jawab yang jelas untuk menjaga tata kelola perencanaan dan penganggaran sekolah.</p>
+    </div>
+    <div class="roles-grid">
+      <article class="card role-card">
+        <span class="material-symbols-outlined">person_check</span>
+        <h3>Kepala Sekolah</h3>
+        <p>Memimpin proses refleksi PBD, meninjau keselarasan program, serta memberikan persetujuan akhir dokumen RKT dan RKAS.</p>
+      </article>
+      <article class="card role-card">
+        <span class="material-symbols-outlined">payments</span>
+        <h3>Operator/Bendahara</h3>
+        <p>Mengelola impor Rapor Pendidikan, menyusun rincian anggaran RKAS, mencatat realisasi, dan menyiapkan ekspor laporan.</p>
+      </article>
+      <article class="card role-card">
+        <span class="material-symbols-outlined">groups</span>
+        <h3>TPS/Guru</h3>
+        <p>Berkolaborasi dalam identifikasi akar masalah, perumusan kegiatan benahi, serta penyusunan usulan RKT.</p>
+      </article>
+      <article class="card role-card">
+        <span class="material-symbols-outlined">visibility</span>
+        <h3>Pengawas/Komite</h3>
+        <p>Memantau dokumen perencanaan dan realisasi, serta memberikan komentar (peran opsional).</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="land-foot">
+    <span>© E-RKAS PBD — Perencanaan &amp; Anggaran Sekolah Berbasis Data</span>
+  </footer>
+</section>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="login" class="page hidden">
+  <div class="login-wrap">
+    <a class="back-link" href="#" data-act="ke-landing"><span class="material-symbols-outlined">arrow_back</span>Kembali ke Beranda</a>
+    <div class="card login-card">
+      <div class="login-brand">
+        <div class="brand-mark-lg material-symbols-outlined">account_balance</div>
+        <h1>E-RKAS PBD</h1>
+        <p>Masuk dengan akun terdaftar untuk mengelola perencanaan dan anggaran sekolah</p>
+      </div>
+      <form id="formLogin" data-submit="login" novalidate>
+        <label class="field">
+          <span class="field-label">Email</span>
+          <input class="input" id="loginEmail" type="email" autocomplete="username" placeholder="nama@sekolah.sch.id" required/>
+          <span class="field-err" id="loginEmailErr"></span>
+        </label>
+        <label class="field">
+          <span class="field-label">Kata Sandi</span>
+          <div class="input-wrap">
+            <input class="input" id="loginSandi" type="password" autocomplete="current-password" required/>
+            <button type="button" class="icon-btn input-suffix" data-act="toggle-sandi" aria-label="Tampilkan kata sandi">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+        </label>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" id="btnLogin">Masuk</button>
+        <p class="login-help">Lupa kata sandi? Hubungi Operator Sekolah</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== APLIKASI ===================== -->
+<div id="app" class="app hidden">
+  <aside id="sidebar" class="sidebar" aria-label="Navigasi Utama">
+    <div class="sb-brand">
+      <div class="brand-mark material-symbols-outlined">account_balance</div>
+      <div class="min-0">
+        <div class="sb-title">E-RKAS PBD</div>
+        <div class="sb-sub" id="sbSekolah">Memuat…</div>
+      </div>
+    </div>
+    <nav class="sb-nav" id="sbNav"></nav>
+    <div class="sb-foot">Versi Aplikasi <span id="appVersi">1.0.0</span></div>
+  </aside>
+  <div class="scrim" id="scrim" data-act="tutup-menu"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" data-act="buka-menu" aria-label="Buka menu"><span class="material-symbols-outlined">menu</span></button>
+      <div class="tb-left">
+        <span class="tb-title" id="tbTitle"></span>
+        <label class="tb-year">
+          <span class="tb-label">Tahun Anggaran</span>
+          <select id="tahunSelect" class="select select-sm"></select>
+        </label>
+      </div>
+      <div class="tb-right">
+        <button class="icon-btn" id="btnBell" data-act="ke-persetujuan" aria-label="Antrean persetujuan">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="badge-dot hidden" id="bellDot"></span>
+        </button>
+        <span class="role-badge" id="roleBadge">—</span>
+        <button class="icon-btn" data-act="logout" aria-label="Keluar"><span class="material-symbols-outlined">logout</span></button>
+      </div>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<!-- ===================== OVERLAY ===================== -->
+<div id="notif" class="notif" role="status" aria-live="polite"></div>
+<div id="loading" class="loading hidden"><div class="spinner"></div></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
