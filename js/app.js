@@ -405,11 +405,11 @@ function renderProfil() {
 // VIEW: IMPOR RAPOR
 // ============================================================
 const ALIAS_RAPOR = {
-  kode_indikator: ['kodeindikator', 'kode', 'kodecapaian', 'idindikator'],
-  indikator: ['indikator', 'namaindikator', 'uraianindikator'],
-  skor: ['skor', 'nilai', 'nilaicapaian', 'skorcapaian'],
-  capaian: ['capaian', 'kategori', 'statuscapaian', 'predikat', 'tingkatcapaian'],
-  warna: ['warna', 'color']
+  kode_indikator: ['kodeindikator', 'kode', 'kodecapaian', 'idindikator', 'kodeindikatorrapor', 'nomorindikator'],
+  indikator: ['indikator', 'namaindikator', 'uraianindikator', 'indikatorrapor', 'uraian'],
+  skor: ['skor', 'nilai', 'nilaicapaian', 'skorcapaian', 'nilaiakhir', 'nilairata', 'score', 'nilaiindikator'],
+  capaian: ['capaian', 'kategori', 'statuscapaian', 'predikat', 'tingkatcapaian', 'levelcapaian', 'kategoricapaian'],
+  warna: ['warna', 'color', 'warnacapaian']
 };
 const LABEL_RAPOR = { kode_indikator: 'Kode Indikator', indikator: 'Indikator', skor: 'Skor', capaian: 'Capaian (Kategori)', warna: 'Warna' };
 
@@ -1306,7 +1306,14 @@ async function prosesFileRapor(file) {
     const m = petaKolom(aoa[i].map(String), ALIAS_RAPOR);
     if (m.kode_indikator > -1 && m.indikator > -1 && m.skor > -1) { h = i; map = m; break; }
   }
-  if (h < 0) throw new Error('Kolom Rapor tidak dikenali. Pastikan berkas adalah ekspor resmi Rapor Pendidikan (.xlsx).');
+  if (h < 0) {
+    // Kolom tidak terdeteksi otomatis: pakai baris judul pertama yang berisi tabel,
+    // lalu biarkan pengguna mencocokkan kolom secara manual di langkah 2.
+    h = aoa.findIndex(r => r.filter(c => String(c).trim() !== '').length >= 2);
+    if (h < 0) throw new Error('Berkas tidak berisi tabel data. Pastikan file yang dipilih benar.');
+    map = petaKolom(aoa[h].map(String), ALIAS_RAPOR);
+    notif('Kolom tidak terdeteksi otomatis. Silakan cocokkan kolom pada langkah 2.', 'error');
+  }
   const headers = aoa[h].map(String);
   const data = aoa.slice(h + 1).filter(r => r.some(c => c !== ''));
   S.impor = { step: 2, nama: file.name, headers, map, data, rows: [] };
