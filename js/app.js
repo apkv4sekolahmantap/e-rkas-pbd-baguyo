@@ -484,6 +484,32 @@ function renderImpor() {
       <div class="btn-row mt-24" style="justify-content:flex-end"><button class="btn btn-ghost" data-act="impor-step" data-to="2">Kembali</button>
       <button class="btn btn-primary" data-act="impor-simpan" ${valid ? '' : 'disabled'}><span class="material-symbols-outlined">save</span>Simpan ke Sistem</button></div>
     </div>`;
+  } else if (st.step === 'pbd') {
+    const d = st.data;
+    const tahun = d.tahun || S.tahun;
+    const beda = d.tahun && d.tahun !== S.tahun;
+    const terisi = d.utama.filter(x => x.skor != null).length;
+    const keseluruhan = d.rekomendasi.filter(x => x.jenis === 'Keseluruhan').length;
+    const prioritas = d.rekomendasi.filter(x => x.jenis === 'Prioritas').length;
+    const biaya = d.rkjp.filter(x => x.butuh_biaya === 'Ya').length;
+    isi = `<div class="card card-pad">
+      <div class="kv"><span>Berkas</span><strong>${esc(st.nama)}</strong></div>
+      <div class="kv mt-16"><span>Tahun dokumen</span><strong>Tahun ${tahun}</strong></div>
+      ${beda ? `<div class="warn-box mt-16"><span class="material-symbols-outlined">warning</span><div>Tahun dokumen (${d.tahun}) berbeda dengan tahun yang dipilih (${S.tahun}). Data akan disimpan untuk tahun ${d.tahun}.</div></div>` : ''}
+      <div class="table-wrap mt-24"><table class="table" style="min-width:0">
+        <thead><tr><th>Bagian dokumen</th><th>Yang terbaca</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Laporan Rapor</strong></td><td>${d.utama.length} indikator utama (${terisi} bernilai), ${d.detail.length} baris detail</td><td><span class="pill pill-ok">Terbaca</span></td></tr>
+          <tr><td><strong>Rekomendasi Kemendikdasmen</strong></td><td>${d.rekomendasi.length} baris (${keseluruhan} keseluruhan, ${prioritas} prioritas)</td><td>${d.rekomendasi.length ? '<span class="pill pill-ok">Terbaca</span>' : '<span class="pill pill-muted">Kosong</span>'}</td></tr>
+          <tr><td><strong>Lembar Kerja RKJP</strong></td><td>${d.rkjp.length} rencana kegiatan (${biaya} membutuhkan biaya)</td><td>${d.rkjp.length ? '<span class="pill pill-ok">Terbaca</span>' : '<span class="pill pill-muted">Belum diisi</span>'}</td></tr>
+          <tr><td><strong>Lembar Kerja ARKAS</strong></td><td>${d.arkas.length ? `${d.arkas.length} baris anggaran` : 'Belum diisi'}</td><td>${d.arkas.length ? '<span class="pill pill-ok">Terbaca</span>' : '<span class="pill pill-muted">Belum diisi</span>'}</td></tr>
+        </tbody></table></div>
+      <p class="muted-text mt-16">Indikator tanpa capaian (“Capaian Tidak Tersedia”) tidak disimpan sebagai skor.</p>
+      <div class="btn-row mt-24" style="justify-content:flex-end">
+        <button class="btn btn-ghost" data-act="impor-reset">Batal</button>
+        <button class="btn btn-primary" data-act="impor-pbd-simpan" ${bisaTulis('Rapor_Pendidikan') ? '' : 'disabled'}><span class="material-symbols-outlined">save</span>Simpan Semua ke Sistem</button>
+      </div>
+    </div>`;
   } else if (st.step === 4 && st.hasil) {
     const h = st.hasil;
     isi = `<div class="card card-pad" style="text-align:center">
@@ -497,13 +523,34 @@ function renderImpor() {
 
   return `${viewHead('Impor Rapor Pendidikan',
     `Unggah file ekspor resmi Rapor Pendidikan (.xlsx) yang diunduh dari platform Rapor Pendidikan Kemendikbudristek untuk memetakan indikator prioritas ke dalam perencanaan PBD tahun anggaran ${S.tahun}.`)}
-    ${stepper}
+    ${typeof st.step === 'number' ? stepper : ''}
     <div class="split"><div class="stack">${isi}</div><div class="side-sticky">${riwayat}</div></div>`;
 }
 
 // ============================================================
 // VIEW: IDENTIFIKASI – REFLEKSI – BENAHI
 // ============================================================
+function pbdReferensi(rekom, rkjp) {
+  if (!rekom.length && !rkjp.length) return '';
+  const kartuRekom = x => `<div class="note" style="margin-bottom:8px">
+    <div><strong>${esc(x.sub_kode)}</strong> ${esc(x.sub_nama)}</div>
+    <details style="margin-top:6px"><summary>Inspirasi kegiatan benahi</summary><div style="white-space:pre-line;margin-top:6px">${esc(x.inspirasi)}</div></details>
+    <details style="margin-top:4px"><summary>Padanan kegiatan ARKAS</summary><div style="white-space:pre-line;margin-top:6px">${esc(x.kegiatan_arkas)}</div></details>
+    ${x.tautan ? `<a href="${esc(x.tautan)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px">Buka referensi</a>` : ''}</div>`;
+  const prioritas = rekom.filter(x => x.jenis === 'Prioritas');
+  const keseluruhan = rekom.filter(x => x.jenis !== 'Prioritas');
+  return `<div class="panel-body" style="border-top:1px solid var(--border)">
+    ${rkjp.length ? `<div class="section-title" style="font-size:15px;line-height:22px;margin-bottom:8px">Rencana dari Lembar Kerja RKJP</div>
+      ${rkjp.map(x => `<div class="note" style="margin-bottom:8px"><div>${esc(x.akar_nama)}</div>
+        <div class="muted-text" style="margin-top:4px">Membutuhkan biaya: ${esc(x.butuh_biaya || 'belum diisi')}</div>
+        <details style="margin-top:6px"><summary>Rincian kegiatan</summary><div style="white-space:pre-line;margin-top:6px">${esc(x.rincian_kegiatan)}</div></details></div>`).join('')}` : ''}
+    ${prioritas.length ? `<div class="section-title" style="font-size:15px;line-height:22px;margin:12px 0 8px">Rekomendasi Prioritas Kemendikdasmen</div>
+      ${prioritas.map(kartuRekom).join('')}` : ''}
+    ${keseluruhan.length ? `<details style="margin-top:12px"><summary class="section-title" style="font-size:15px;line-height:22px;cursor:pointer">Rekomendasi Keseluruhan Kemendikdasmen (${keseluruhan.length})</summary>
+      <div style="margin-top:8px">${keseluruhan.map(kartuRekom).join('')}</div></details>` : ''}
+  </div>`;
+}
+
 function renderIdentifikasi() {
   const d = S.data;
   const filt = S.filter.identifikasi || 'Semua';
@@ -513,11 +560,17 @@ function renderIdentifikasi() {
   const sel = raporById(S.selRapor);
   const refl = sel ? d.refleksi.find(r => String(r.id_rapor) === String(sel.id)) : null;
   const boleh = bisaTulis('Refleksi');
+  const rekom = sel ? (d.rekomendasi || []).filter(x => x.kode_indikator === sel.kode_indikator)
+    .sort((a, b) => ((a.jenis === 'Prioritas' ? 0 : 1) - (b.jenis === 'Prioritas' ? 0 : 1)) || (a.no - b.no)) : [];
+  const rkjp = sel ? (d.lembar_rkjp || []).filter(x => x.kode_indikator === sel.kode_indikator) : [];
+  const awalAkar = !refl && rkjp.length ? rkjp.map(x => x.akar_nama).join('\n') : '';
+  const awalUsul = !refl && rkjp.length ? rkjp.map(x => x.rincian_kegiatan).join('\n') : '';
+  const awalPrio = !refl && rekom.some(x => x.jenis === 'Prioritas') ? 'Tinggi' : '';
   const tabs = ['Semua', 'Kurang', 'Sedang', 'Baik'].map(t => `<button class="chip-filter ${filt === t ? 'on' : ''}" data-act="set-filter" data-key="identifikasi" data-val="${t}">${t}</button>`).join('');
 
   return `
   ${viewHead('Identifikasi-Refleksi-Benahi', `Analisis capaian indikator Rapor Pendidikan, identifikasi akar masalah, dan tentukan program benahi prioritas.`,
-    `<span class="pill pill-muted">Sumber Data: Rapor Pendidikan ${S.tahun - 1}</span>`)}
+    `<span class="pill pill-muted">Sumber Data: Rapor Pendidikan ${S.tahun}</span>`)}
   <div class="split">
     <section class="card" style="overflow:hidden">
       <div class="card-head" style="padding-bottom:14px"><div><div class="section-title" style="font-size:18px;line-height:26px">Daftar Indikator Rapor Pendidikan</div>
@@ -537,18 +590,19 @@ function renderIdentifikasi() {
         <div class="section-sub">Lengkapi analisis akar masalah dan rencana tindak lanjut</div></div>
       <form class="panel-body" data-submit="refleksi" novalidate>
         <div class="btn-row" style="margin-bottom:16px">${chipCapaian(sel.capaian)}<strong>${esc(sel.kode_indikator)}</strong><span class="muted-text">${esc(sel.indikator)}</span></div>
+        ${!refl && (rkjp.length || awalPrio) ? '<p class="note" style="margin-bottom:16px">Isi awal diambil dari Lembar Kerja RKJP dan rekomendasi Kemendikdasmen. Periksa dan ubah bila perlu.</p>' : ''}
         <div class="kv" style="margin-bottom:16px"><span>Skor</span><strong>${Number(sel.skor).toLocaleString('id-ID', { maximumFractionDigits: 2 })}</strong></div>
         <div class="field"><label class="field-label" for="rf_akar">Akar Masalah</label>
-          <textarea class="textarea" id="rf_akar" name="akar_masalah" rows="4" ${boleh ? '' : 'disabled'}>${esc(refl ? refl.akar_masalah : '')}</textarea></div>
+          <textarea class="textarea" id="rf_akar" name="akar_masalah" rows="4" ${boleh ? '' : 'disabled'}>${esc(refl ? refl.akar_masalah : awalAkar)}</textarea></div>
         <div class="field"><span class="field-label">Tingkat Prioritas</span>
-          <div class="radio-row">${['Tinggi', 'Sedang', 'Rendah'].map(p => `<label class="radio-opt"><input type="radio" name="prioritas" value="${p}" ${refl && refl.prioritas === p ? 'checked' : ''} ${boleh ? '' : 'disabled'}/>${p}</label>`).join('')}</div></div>
+          <div class="radio-row">${['Tinggi', 'Sedang', 'Rendah'].map(p => `<label class="radio-opt"><input type="radio" name="prioritas" value="${p}" ${(refl ? refl.prioritas : awalPrio) === p ? 'checked' : ''} ${boleh ? '' : 'disabled'}/>${p}</label>`).join('')}</div></div>
         <div class="field"><label class="field-label" for="rf_usul">Usulan Program &amp; Kegiatan Benahi</label>
-          <textarea class="textarea" id="rf_usul" name="usulan_program" rows="4" ${boleh ? '' : 'disabled'}>${esc(refl ? refl.usulan_program : '')}</textarea></div>
+          <textarea class="textarea" id="rf_usul" name="usulan_program" rows="4" ${boleh ? '' : 'disabled'}>${esc(refl ? refl.usulan_program : awalUsul)}</textarea></div>
         <input type="hidden" name="id_rapor" value="${esc(sel.id)}"/>
         <input type="hidden" name="refleksi_id" value="${esc(refl ? refl.id : '')}"/>
         ${boleh ? `<button class="btn btn-primary btn-block" type="submit"><span class="material-symbols-outlined">check_circle</span>Simpan Refleksi</button>`
           : `<p class="muted-text">Hanya Kepala Sekolah, Operator/Bendahara, atau TPS/Guru yang dapat mengisi refleksi.</p>`}
-      </form>` : kosong('Pilih indikator untuk mengisi refleksi.')}
+      </form>${sel ? pbdReferensi(rekom, rkjp) : ''}` : kosong('Pilih indikator untuk mengisi refleksi.')}
     </section>
   </div>`;
 }
@@ -1297,10 +1351,21 @@ function bacaXlsx(buffer) {
   return XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
 }
 
+function aoaDariWorkbook(wb) {
+  return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true });
+}
+
 async function prosesFileRapor(file) {
   if (!/\.xlsx$/i.test(file.name)) throw new Error('Format berkas harus .xlsx.');
   if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran berkas melebihi 5 MB.');
-  const aoa = bacaXlsx(await file.arrayBuffer());
+  if (typeof XLSX === 'undefined') throw new Error('Pustaka pembaca Excel belum termuat. Periksa koneksi internet.');
+  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  if (window.PBD && PBD.adalahDokumenPbd(wb)) {
+    // Dokumen PBD lengkap (Rapor + rekomendasi + RKJP + ARKAS): baca semua sheet
+    S.impor = { step: 'pbd', nama: file.name, data: PBD.parse(wb, XLSX) };
+    return;
+  }
+  const aoa = aoaDariWorkbook(wb);
   let h = -1, map = null;
   for (let i = 0; i < Math.min(aoa.length, 30); i++) {
     const m = petaKolom(aoa[i].map(String), ALIAS_RAPOR);
@@ -1508,6 +1573,35 @@ const ACT = {
     catch (e) { notif(e.message, 'error'); if (btn) btn.disabled = false; }
   },
   'impor-reset': () => { S.impor = null; rerender(); },
+  'impor-pbd-simpan': async () => {
+    const st = S.impor;
+    if (!st || st.step !== 'pbd') return;
+    const d = st.data;
+    const tahun = d.tahun || S.tahun;
+    const btn = document.querySelector('[data-act="impor-pbd-simpan"]');
+    if (btn) btn.disabled = true;
+    try {
+      const rapor = d.utama.filter(x => x.skor != null)
+        .map(x => ({ kode_indikator: x.kode_indikator, indikator: x.indikator, skor: x.skor, capaian: x.capaian, warna: x.warna }));
+      const total = { inserted: 0, updated: 0, skipped: d.utama.length - rapor.length };
+      for (let i = 0; i < rapor.length; i += 500) {
+        const r = await api('impor_rapor', { tahun: tahun, rows: rapor.slice(i, i + 500) });
+        total.inserted += r.report.inserted; total.updated += r.report.updated; total.skipped += r.report.skipped;
+      }
+      await api('pbd_ganti', { tabel: 'Rapor_Detail', tahun: tahun, rows: d.detail });
+      await api('pbd_ganti', { tabel: 'Rekomendasi', tahun: tahun, rows: d.rekomendasi });
+      await api('pbd_ganti', { tabel: 'Lembar_RKJP', tahun: tahun, rows: d.rkjp });
+      await api('pbd_ganti', { tabel: 'Lembar_ARKAS', tahun: tahun, rows: d.arkas });
+      await muatData(tahun);
+      S.selRapor = null;
+      S.impor = { step: 4, hasil: total };
+      notif('Dokumen PBD berhasil disimpan.');
+      rerender();
+    } catch (e) {
+      notif(e.message, 'error');
+      if (btn) btn.disabled = false;
+    }
+  },
   'terapkan-filter': () => {
     const jenis = $('#filterJenis') ? $('#filterJenis').value : 'Semua';
     S.filter.dokumen = Object.assign({}, S.filter.dokumen, { jenis }); rerender();
