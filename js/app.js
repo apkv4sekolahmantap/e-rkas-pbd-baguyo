@@ -484,6 +484,46 @@ function renderImpor() {
       <div class="btn-row mt-24" style="justify-content:flex-end"><button class="btn btn-ghost" data-act="impor-step" data-to="2">Kembali</button>
       <button class="btn btn-primary" data-act="impor-simpan" ${valid ? '' : 'disabled'}><span class="material-symbols-outlined">save</span>Simpan ke Sistem</button></div>
     </div>`;
+  } else if (st.step === 'rkas') {
+    const d = st.data;
+    const tahun = d.tahun || S.tahun;
+    const total = d.rkas.reduce((a, x) => a + Number(x.jumlah || 0), 0);
+    const inds = [...new Set(d.rkas.map(x => x.indikator))];
+    const terisi = d.program.length;
+    isi = `<div class="card card-pad">
+      <div class="kv"><span>Berkas</span><strong>${esc(st.nama)}</strong></div>
+      <div class="kv mt-16"><span>Satuan pendidikan</span><strong>${esc(d.nama_satuan || '—')}</strong></div>
+      <div class="kv mt-16"><span>Tahun anggaran</span><strong>${tahun}</strong></div>
+      <div class="table-wrap mt-24"><table class="table" style="min-width:0">
+        <thead><tr><th>Bagian dokumen</th><th>Yang terbaca</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Program benahi (LK4)</strong></td><td>${terisi} program sudah diisi (koordinator, waktu, atau sumber daya)</td>
+            <td>${terisi ? '<span class="pill pill-ok">Terbaca</span>' : '<span class="pill pill-muted">Belum diisi</span>'}</td></tr>
+          <tr><td><strong>Rincian anggaran (RKAS1)</strong></td><td>${d.rkas.length} baris, ${inds.length} indikator (${inds.map(esc).join(', ')}), total ${rp(total)}</td>
+            <td><span class="pill pill-ok">Terbaca</span></td></tr>
+        </tbody></table></div>
+      <div class="field mt-24" style="max-width:320px"><label class="field-label" for="rkasSumber">Sumber dana</label>
+        <select class="select" id="rkasSumber">
+          <option ${st.sumber === 'BOSP Reguler' ? 'selected' : ''}>BOSP Reguler</option>
+          <option ${st.sumber === 'BOSP Kinerja' ? 'selected' : ''}>BOSP Kinerja</option>
+        </select></div>
+      <p class="muted-text mt-16">Program yang belum ada di LK4 akan dibuat otomatis dari rincian RKAS.</p>
+      <div class="warn-box mt-16"><span class="material-symbols-outlined">warning</span><div>Simpan akan <strong>mengganti seluruh program dan RKAS TA ${tahun}</strong>. Data yang sudah disetujui atau sudah ada realisasinya tidak bisa diganti.</div></div>
+      <div class="btn-row mt-24" style="justify-content:flex-end">
+        <button class="btn btn-ghost" data-act="impor-reset">Batal</button>
+        <button class="btn btn-primary" data-act="impor-rkas-simpan" ${bisaTulis('RKAS') ? '' : 'disabled'}><span class="material-symbols-outlined">save</span>Simpan Program &amp; RKAS</button>
+      </div></div>`;
+  } else if (st.step === 'rkas-selesai') {
+    const h = st.hasil;
+    isi = `<div class="card card-pad" style="text-align:center">
+      <span class="material-symbols-outlined" style="font-size:44px;color:var(--setuju-tx)">check_circle</span>
+      <h2 class="section-title mt-16">Program dan RKAS tersimpan</h2>
+      <p class="muted-text mt-16">Program benahi: <strong>${h.program}</strong> • Baris RKAS: <strong>${h.rkas}</strong> • Total: <strong>${rp(h.total)}</strong></p>
+      ${h.referensi ? `<p class="muted-text mt-16">Kode referensi baru ditambahkan: <strong>${h.referensi}</strong></p>` : ''}
+      <div class="btn-row mt-24" style="justify-content:center">
+        <button class="btn btn-outline" data-act="nav" data-view="rkt">Lihat Program Benahi</button>
+        <button class="btn btn-primary" data-act="nav" data-view="rkas">Lihat RKAS</button>
+      </div></div>`;
   } else if (st.step === 'pbd') {
     const d = st.data;
     const tahun = d.tahun || S.tahun;
@@ -666,7 +706,8 @@ function renderRkt() {
   const akarOf = r => {
     const rf = refl.find(x => String(x.id) === String(r.id_refleksi));
     const rp = rf ? raporById(rf.id_rapor) : null;
-    return rp ? { kode: rp.kode_indikator, nama: rp.indikator } : null;
+    if (rp) return { kode: rp.kode_indikator, nama: rp.indikator };
+    return r.indikator ? { kode: r.indikator, nama: '' } : null;
   };
   const tampil = rows.filter(r => {
     if (f.status && f.status !== 'Semua' && r.status !== f.status) return false;
@@ -692,7 +733,7 @@ function renderRkt() {
     ${statCard('event_note', 'Total Kegiatan RKT', rows.length, `Tahun Anggaran ${S.tahun}`)}
     ${statCard('verified', 'Disetujui', cnt('Disetujui'), 'Siap masuk ke RKAS')}
     ${statCard('schedule', 'Diajukan', cnt('Diajukan'), 'Menunggu Kepala Sekolah')}
-    ${statCard('edit_note', 'Draf &amp; Dikembalikan', cnt('Draf') + cnt('Dikembalikan'), 'Perlu dilengkapi / revisi')}
+    ${statCard('edit_note', 'Draf dan Dikembalikan', cnt('Draf') + cnt('Dikembalikan'), 'Perlu dilengkapi / revisi')}
   </div>
   <section class="card mt-24">
     <div class="card-body">
@@ -710,18 +751,20 @@ function renderRkt() {
           </select>
         </div>
       </div>
-      <div class="table-wrap"><table class="table" style="min-width:900px">
-        <thead><tr><th>Program &amp; Kegiatan</th><th>Akar Masalah Terkait</th><th>Penanggung Jawab (PJ)</th><th>Jadwal Pelaksanaan</th><th>Status</th><th class="aksi">Aksi</th></tr></thead>
+      <div class="table-wrap"><table class="table" style="min-width:1100px">
+        <thead><tr><th>Indikator &amp; Program Benahi</th><th>Subkegiatan</th><th>Target</th><th>Koordinator Pelaksana</th><th>Waktu</th><th>Sumber Daya</th><th>Status</th><th class="aksi">Aksi</th></tr></thead>
         <tbody>${tampil.length ? tampil.map(r => {
           const a = akarOf(r);
           return `<tr>
-          <td><strong>${esc(r.program)}</strong><div class="muted-text">${esc(r.kegiatan)}</div></td>
-          <td>${a ? `<span class="pill pill-muted">${esc(a.kode)}</span> <span class="muted-text">${esc(a.nama)}</span>` : '<span class="pill pill-muted">Rutin</span>'}</td>
-          <td>${esc(r.pj)}<div class="muted-text">${esc(r.jabatan_pj || '')}</div></td>
-          <td>${esc(r.jadwal)}</td>
+          <td>${a ? `<span class="pill pill-muted">${esc(a.kode)}</span> ` : ''}<strong>${esc(r.program)}</strong>${r.kode_program ? `<div class="muted-text">${esc(r.kode_program)}</div>` : ''}</td>
+          <td>${esc(r.kegiatan)}</td>
+          <td>${esc(r.target || '—')}</td>
+          <td>${esc(r.pj)}</td>
+          <td>${esc(r.jadwal || '—')}</td>
+          <td class="muted-text" style="max-width:220px">${esc(r.sumber_daya || '—')}</td>
           <td>${pillStatus(r.status)}</td>
           <td class="aksi">${boleh && r.status !== 'Disetujui' ? btnIkon('edit', 'form-edit', `data-form="rkt" data-id="${esc(r.id)}"`, 'Ubah') + btnIkon('delete', 'hapus', `data-tabel="RKT" data-id="${esc(r.id)}" data-label="${esc(r.program)}"`, 'Hapus', 'danger') : ''}</td>
-        </tr>`;}).join('') : `<tr><td colspan="6">${kosong('Belum ada kegiatan RKT.')}</td></tr>`}</tbody>
+        </tr>`;}).join('') : `<tr><td colspan="8">${kosong('Belum ada program benahi. Impor dokumen program di menu Impor Rapor.')}</td></tr>`}</tbody>
       </table></div>
     </div>
   </section>`;
@@ -747,7 +790,9 @@ function renderRkas() {
   return `
   ${viewHead(`Penyusunan RKAS Tahun Anggaran ${t}`,
     'Kelola rincian belanja kegiatan sekolah berdasarkan prioritas RKT dan pagu dana BOSP Reguler.',
-    `${stat ? pillStatus(stat.status) : pillStatus('Draf')}
+    `<button class="btn btn-outline" data-act="ekspor" data-jenis="RKAS Prioritas" data-format="xlsx"><span class="material-symbols-outlined">priority_high</span>Unduh RKAS Prioritas</button>
+     <button class="btn btn-outline" data-act="ekspor" data-jenis="RKAS Hasil" data-format="xlsx"><span class="material-symbols-outlined">receipt_long</span>Unduh RKAS Hasil</button>
+     ${stat ? pillStatus(stat.status) : pillStatus('Draf')}
      ${bisaAjukanRkas ? `<button class="btn btn-outline" data-act="status" data-jenis="RKAS" data-aksi="ajukan"><span class="material-symbols-outlined">send</span>Ajukan Persetujuan</button>` : ''}
      ${boleh ? `<button class="btn btn-primary" data-act="form-new" data-form="rkas"><span class="material-symbols-outlined">add</span>Tambah Baris Anggaran</button>` : ''}`)}
   <div class="grid-3">
@@ -952,6 +997,8 @@ function renderDokumen() {
   const kartu = [
     { jenis: 'RKT', judul: `RKS Tahun ${t}`, desc: 'Rencana Kerja Sekolah Tahunan', icon: 'event_note', st: statusDok('RKT', t) },
     { jenis: 'RKAS', judul: `RKAS Tahun ${t}`, desc: 'Rencana Kegiatan dan Anggaran Sekolah', icon: 'account_balance_wallet', st: statusDok('RKAS', t) },
+    { jenis: 'RKAS Prioritas', judul: `RKAS Prioritas TA ${t}`, desc: 'Format RKAS1: rincian anggaran kegiatan benahi prioritas', icon: 'priority_high', st: statusDok('RKAS', t) },
+    { jenis: 'RKAS Hasil', judul: `RKAS Hasil TA ${t}`, desc: 'Format RKAS: rincian anggaran hasil untuk input ARKAS', icon: 'receipt_long', st: statusDok('RKAS', t) },
     { jenis: 'Ringkas ARKAS', judul: 'Format Ringkas Input ARKAS', desc: 'Lampiran Sinkronisasi Aplikasi ARKAS', icon: 'description', st: statusDok('RKAS', t) },
     { jenis: 'Realisasi', judul: 'Laporan Realisasi', desc: 'Rekapitulasi Penggunaan Dana BOS', icon: 'payments', st: null },
     { jenis: 'RKJM', judul: 'RKJM Rencana Kerja Jangka Menengah', desc: `Periode ${periodeRkjm()}–${periodeRkjm() + 3}`, icon: 'calendar_month', st: statusDok('RKJM', periodeRkjm()) }
@@ -965,7 +1012,7 @@ function renderDokumen() {
         <label class="tb-year"><span class="tb-label">Tahun Anggaran</span>
           <select class="select select-sm" data-chg="tahun-doc">${(d.tahunList || [t]).map(x => `<option value="${x}" ${Number(x) === Number(t) ? 'selected' : ''}>Tahun ${x}</option>`).join('')}</select></label>
         <select class="select select-sm" id="filterJenis" data-chg="filter" data-scope="dokumen" data-key="jenis">
-          ${['Semua', 'RKJM', 'RKS', 'RKAS', 'Format Ringkas ARKAS'].map(s => `<option value="${s}" ${jenisF === s || (s === 'Format Ringkas ARKAS' && jenisF === 'Ringkas ARKAS') ? 'selected' : ''}>${s === 'Semua' ? 'Semua Jenis Dokumen' : s}</option>`).join('')}
+          ${['Semua', 'RKJM', 'RKS', 'RKAS', 'RKAS Prioritas', 'RKAS Hasil', 'Format Ringkas ARKAS'].map(s => `<option value="${s}" ${jenisF === s || (s === 'Format Ringkas ARKAS' && jenisF === 'Ringkas ARKAS') ? 'selected' : ''}>${s === 'Semua' ? 'Semua Jenis Dokumen' : s}</option>`).join('')}
         </select>
       </div>
       <button class="btn btn-outline btn-sm" data-act="terapkan-filter"><span class="material-symbols-outlined">filter_list</span>Terapkan Filter</button>
@@ -1084,15 +1131,18 @@ const FORM = {
     ]
   },
   rkt: {
-    judul: (x) => x ? 'Ubah Kegiatan RKT' : 'Tambah Kegiatan RKT', tabel: 'RKT', simpan: 'Simpan',
+    judul: (x) => x ? 'Ubah Program Benahi' : 'Tambah Program Benahi', tabel: 'RKT', simpan: 'Simpan',
     fields: () => [
-      { k: 'id_rkjm', l: 'Sasaran RKJM', t: 'select', req: true, full: true, opts: rkjmOpts(), kosong: 'Belum ada sasaran RKJM.' },
-      { k: 'id_refleksi', l: 'Akar Masalah (Refleksi)', t: 'select', opts: refleksiOpts(), hint: 'Kosongkan untuk kegiatan Rutin.', full: true },
-      { k: 'program', l: 'Program', t: 'text', req: true, full: true },
-      { k: 'kegiatan', l: 'Kegiatan', t: 'textarea', req: true, full: true },
-      { k: 'pj', l: 'Penanggung Jawab (PJ)', t: 'text', req: true },
-      { k: 'jabatan_pj', l: 'Jabatan PJ', t: 'text' },
-      { k: 'jadwal', l: 'Jadwal Pelaksanaan', t: 'text', req: true, ph: 'Contoh: Feb–Mei 2026', full: true }
+      { k: 'indikator', l: 'Indikator (kode)', t: 'select', opts: S.data.rapor.map(r => [r.kode_indikator, `${r.kode_indikator} ${r.indikator}`]), kosong: 'Impor Rapor terlebih dahulu.' },
+      { k: 'kode_program', l: 'Kode Kegiatan (opsional)', t: 'text', ph: 'Contoh: A.1.1.1' },
+      { k: 'program', l: 'Inspirasi Kegiatan Benahi (Program)', t: 'textarea', req: true, full: true },
+      { k: 'kegiatan', l: 'Subkegiatan', t: 'textarea', req: true, full: true },
+      { k: 'target', l: 'Target', t: 'text', ph: 'Contoh: 1 kegiatan' },
+      { k: 'pj', l: 'Koordinator Pelaksana', t: 'text', req: true },
+      { k: 'jadwal', l: 'Waktu (mulai – selesai)', t: 'text', req: true, ph: 'Contoh: Jan – Mar 2026' },
+      { k: 'sumber_daya', l: 'Sumber Daya', t: 'textarea', full: true },
+      { k: 'id_refleksi', l: 'Akar Masalah (opsional)', t: 'select', opts: refleksiOpts(), full: true },
+      { k: 'id_rkjm', l: 'Sasaran RKJM (opsional)', t: 'select', opts: rkjmOpts(), full: true }
     ]
   },
   rkas: {
@@ -1360,6 +1410,11 @@ async function prosesFileRapor(file) {
   if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran berkas melebihi 5 MB.');
   if (typeof XLSX === 'undefined') throw new Error('Pustaka pembaca Excel belum termuat. Periksa koneksi internet.');
   const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  if (window.PBD && PBD.adalahProgramRkas(wb)) {
+    // Dokumen program benahi (LK4) dan rincian RKAS (RKAS1)
+    S.impor = { step: 'rkas', nama: file.name, data: PBD.parseProgramRkas(wb, XLSX), sumber: 'BOSP Reguler' };
+    return;
+  }
   if (window.PBD && PBD.adalahDokumenPbd(wb)) {
     // Dokumen PBD lengkap (Rapor + rekomendasi + RKJP + ARKAS): baca semua sheet
     S.impor = { step: 'pbd', nama: file.name, data: PBD.parse(wb, XLSX) };
@@ -1573,6 +1628,25 @@ const ACT = {
     catch (e) { notif(e.message, 'error'); if (btn) btn.disabled = false; }
   },
   'impor-reset': () => { S.impor = null; rerender(); },
+  'impor-rkas-simpan': () => {
+    const st = S.impor;
+    if (!st || st.step !== 'rkas') return;
+    const d = st.data;
+    const tahun = d.tahun || S.tahun;
+    const sumber = (document.getElementById('rkasSumber') || {}).value || 'BOSP Reguler';
+    konfirmasi({
+      judul: `Ganti program & RKAS TA ${tahun}?`,
+      pesan: 'Seluruh program dan rincian RKAS tahun ini akan diganti dengan isi dokumen ini.',
+      label: 'Ya, Simpan', bahaya: true,
+      onYa: async () => {
+        const r = await api('program_rkas_impor', { tahun: tahun, program: d.program, rkas: d.rkas, sumber_dana: sumber });
+        await muatData(tahun);
+        S.impor = { step: 'rkas-selesai', hasil: r.report };
+        notif(r.message);
+        rerender();
+      }
+    });
+  },
   'impor-pbd-simpan': async () => {
     const st = S.impor;
     if (!st || st.step !== 'pbd') return;

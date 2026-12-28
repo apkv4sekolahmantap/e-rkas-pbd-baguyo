@@ -290,12 +290,124 @@
     };
   }
 
+  // ---------------------------------------------------------------
+  // FORMAT PROGRAM & RKAS (unduhan LK1-LK5 + RKAS1/RKAS)
+  //  - "Dasmen - LK4": program benahi per indikator (koordinator, waktu, sumber daya)
+  //  - "RKAS1": rincian anggaran berurutan (format RKAS Prioritas)
+  // Nilai kosong di kolom indikator/program/kegiatan diambil dari baris di atasnya.
+  // ---------------------------------------------------------------
+  function adalahProgramRkas(wb) {
+    return !!(wb.SheetNames.find(n => /LK4/i.test(n)) || wb.SheetNames.find(n => /^RKAS1$/i.test(n)));
+  }
+
+  function tahunPelajaran(rows) {
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const m = txt(rows[i].join(' ')).match(/(\d{4})\s*\/\s*(\d{4})/);
+      if (m) return Number(m[2]);
+    }
+    return null;
+  }
+
+  function namaSatuan(rows) {
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const r = rows[i].map(txt);
+      const k = r.findIndex(c => /^Nama Satuan Pendidikan$/i.test(c));
+      if (k > -1) {
+        const v = r.slice(k + 1).filter(c => c && c !== ':');
+        if (v.length) return v[0];
+      }
+    }
+    return '';
+  }
+
+  function bacaLk4(rows) {
+    const hasil = [];
+    let indikator = '', inspirasi = '';
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const no = txt(r[1]);
+      if (/^[A-Z]\.\d+$/.test(no)) {            // blok baru: indikator + inspirasi
+        indikator = no;
+        inspirasi = txt(r[2]);
+      }
+      const kegiatan = txt(r[4]);
+      const pj = txt(r[5]);
+      const mulai = txt(r[6]), selesai = txt(r[7]);
+      const sumber = baris(r[8]).join('; ');
+      const target = txt(r[3]);
+      // Hanya baris yang sudah diisi (koordinator/waktu/sumber/target); template kosong dilewati
+      if (!kegiatan || /^No$/i.test(no) || /^Kegiatan$/i.test(no)) continue;
+      if (!indikator || !inspirasi) continue;
+      if (!(pj || mulai || selesai || sumber || target)) continue;
+      hasil.push({
+        indikator: indikator,
+        program: inspirasi,
+        kegiatan: kegiatan,
+        target: target,
+        pj: pj,
+        jadwal: [mulai, selesai].filter(Boolean).join(' – '),
+        sumber_daya: sumber
+      });
+    }
+    return hasil;
+  }
+
+  function bacaRkas1(rows) {
+    const h = rows.findIndex(r => txt(r[1]) === 'No' && /Indktr/i.test(txt(r[2])));
+    if (h < 0) return [];
+    const hasil = [];
+    let ind = '', prog = '', sub = '', keg = '';
+    for (let i = h + 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (/JUMLAH TOTAL/i.test(r.map(txt).join(' '))) break;
+      const kodeRek = txt(r[6]);
+      const uraian = txt(r[7]);
+      if (txt(r[2])) ind = txt(r[2]);
+      if (txt(r[3])) prog = txt(r[3]);
+      if (txt(r[4])) sub = txt(r[4]);
+      if (txt(r[5])) keg = txt(r[5]);
+      if (!kodeRek || kodeRek === '0' || !uraian || uraian === '0') continue;
+      const vol = angka(r[8]), harga = angka(r[10]), jumlah = angka(r[11]);
+      if (vol == null || harga == null) continue;
+      hasil.push({
+        indikator: ind,
+        kode_program: prog,
+        program: sub,
+        kegiatan: keg,
+        kode_rekening: kodeRek,
+        uraian: uraian,
+        volume: vol,
+        satuan: txt(r[9]),
+        harga: harga,
+        jumlah: jumlah != null ? jumlah : Math.round(vol * harga * 100) / 100
+      });
+    }
+    return hasil;
+  }
+
+  function parseProgramRkas(wb, XLSX) {
+    const lib = XLSX || root.XLSX;
+    const lk4 = cariSheet(wb, /LK4/i), rk = cariSheet(wb, /^RKAS1$/i);
+    const rowsLk4 = lk4 ? tabel(lib, lk4) : [];
+    const rowsRk = rk ? tabel(lib, rk) : [];
+    const tahun = tahunPelajaran(rowsRk.length ? rowsRk : rowsLk4);
+    const program = bacaLk4(rowsLk4);
+    const rkas = bacaRkas1(rowsRk);
+    return {
+      tahun: tahun,
+      nama_satuan: namaSatuan(rowsRk.length ? rowsRk : rowsLk4),
+      program: program,
+      rkas: rkas,
+      sheets: wb.SheetNames.slice()
+    };
+  }
+
   // Deteksi cepat: apakah workbook ini dokumen PBD/Rapor
   function adalahDokumenPbd(wb) {
     return !!cariSheet(wb, /LAPORAN\s*RAPOR/i);
   }
 
-  const API = { parse, adalahDokumenPbd, _bacaLaporan: bacaLaporan, _bacaRekomendasi: bacaRekomendasi, _bacaRkjp: bacaRkjp, _bacaArkas: bacaArkas, _angka: angka, _kategori: kategori };
+  const API = { parse, adalahDokumenPbd, parseProgramRkas, adalahProgramRkas, _bacaLaporan: bacaLaporan, _bacaRekomendasi: bacaRekomendasi, _bacaRkjp: bacaRkjp, _bacaArkas: bacaArkas, _angka: angka, _kategori: kategori };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.PBD = API;
 })(typeof window !== 'undefined' ? window : globalThis);
