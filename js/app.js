@@ -109,9 +109,13 @@ async function api(action, payload = {}) {
 function showLoading(on) { $('#loading').classList.toggle('hidden', !on); }
 
 async function muatData(tahun, { diam = false } = {}) {
-  const res = await api('bootstrap', { tahun: tahun ?? S.tahun });
+  // 'aktif' = tahun anggaran berjalan menurut server (mengikuti Rapor yang diimpor)
+  const param = tahun === 'aktif' ? {} : { tahun: tahun ?? S.tahun };
+  const res = await api('bootstrap', param);
   S.data = res; S.user = res.user; S.tahun = res.tahun;
   S.cache[res.tahun] = res; S.fetchedAt = Date.now();
+  // Data Dokumen PBD (dasar Rapor) dimuat ulang agar tidak memakai data lama
+  if (S.paket) S.paket.dataBasis = null;
   return res;
 }
 
@@ -539,6 +543,7 @@ function renderImpor() {
     isi = `<div class="card card-pad">
       <div class="kv"><span>Berkas</span><strong>${esc(st.nama)}</strong></div>
       <div class="kv mt-16"><span>Tahun dokumen</span><strong>Tahun ${tahun}</strong></div>
+      <div class="kv mt-16"><span>Rencana anggaran</span><strong>Tahun ${tahun + 1} (otomatis)</strong></div>
       ${beda ? `<div class="warn-box mt-16"><span class="material-symbols-outlined">warning</span><div>Tahun dokumen (${d.tahun}) berbeda dengan tahun yang dipilih (${S.tahun}). Data akan disimpan untuk tahun ${d.tahun}.</div></div>` : ''}
       <div class="table-wrap mt-24"><table class="table" style="min-width:0">
         <thead><tr><th>Bagian dokumen</th><th>Yang terbaca</th><th>Status</th></tr></thead>
@@ -1255,6 +1260,7 @@ function penjelasanKegiatan(t, mode, pj, waktu) {
 
 function rktDraf() {
   const out = [];
+  if (!(S.data.rapor || []).length) return out;
   analisisPrioritas().forEach(a => {
     const t = a.t;
     const skor = a.st.skor != null
@@ -1480,8 +1486,9 @@ async function simpanRktDraf() {
 function modelPaket() {
   const d = S.data, pr = d.profil || {};
   const pReg = paguSumber('BOSP Reguler'), pKin = paguSumber('BOSP Kinerja');
+  const kota = ((pr.alamat || '').match(/(Kota|Kabupaten)\s+[A-Za-z .]+/) || [''])[0].trim();
   return PBDGEN.build(S.paket.dataBasis, {
-    tahun: S.tahun, sekolah: pr.nama || '', npsn: pr.npsn || '', kepala: pr.kepala_sekolah || '', nip: pr.nip_kepala || '',
+    tahun: S.tahun, sekolah: pr.nama || '', npsn: pr.npsn || '', kota: kota, kepala: pr.kepala_sekolah || '', nip: pr.nip_kepala || '',
     pagu: pReg || pKin, paguNama: pReg ? 'BOSP Reguler' : 'BOSP Kinerja', target: S.paket.target
   });
 }
@@ -1909,7 +1916,7 @@ async function simpanImporRapor() {
     total.inserted += r.report.inserted; total.updated += r.report.updated; total.skipped += r.report.skipped;
   }
   st.step = 4; st.hasil = total;
-  await muatData(S.tahun);
+  await muatData('aktif');
   return total;
 }
 
@@ -2124,7 +2131,9 @@ const ACT = {
       const r = await api('hapus_semua', { konfirmasi: konf });
       tutupModal();
       S.cache = {}; S.selRapor = null; S.selDok = null; S.impor = null;
-      await muatData(null);
+      S.paket = { target: {}, basis: null, dataBasis: null };
+      S.filter = {};
+      await muatData('aktif');
       notif(r.message);
       go('dashboard');
     } catch (e) { notif(e.message, 'error'); btn.disabled = false; }
@@ -2190,7 +2199,7 @@ const ACT = {
       await api('pbd_ganti', { tabel: 'Rekomendasi', tahun: tahun, rows: d.rekomendasi });
       await api('pbd_ganti', { tabel: 'Lembar_RKJP', tahun: tahun, rows: d.rkjp });
       await api('pbd_ganti', { tabel: 'Lembar_ARKAS', tahun: tahun, rows: d.arkas });
-      await muatData(tahun);
+      await muatData('aktif');
       S.selRapor = null;
       S.impor = { step: 4, hasil: total };
       notif('Dokumen PBD berhasil disimpan.');

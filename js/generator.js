@@ -48,7 +48,7 @@
       penj: 'Pelaksanaan: setiap hari Selasa sampai Kamis sebelum pelajaran pertama, murid mencatat satu hal dari bacaan di jurnal baca. Tanpa biaya.',
       pj: 'Wali kelas', waktu: 'Januari - Desember', sumber: 'Internal sekolah',
       langkah: ['Jadwal membaca 15 menit tetap', 'Jurnal baca per murid', 'Pantau jurnal tiap minggu'], lines: [] },
-    { k: 'K04', ind: 'A.1', tema: 'Kemampuan Literasi', bidang: 'Pengembangan profesi guru', benahi: 'Peningkatan kompetensi guru',
+    { k: 'K04', ind: 'A.1', tema: 'Kemampuan Literasi', bidang: 'Refleksi guru', benahi: 'Peningkatan kompetensi guru',
       akar: 'Guru perlu strategi membaca pemahaman.', kegiatan: 'Pelatihan strategi literasi',
       penj: 'Pelaksanaan: 2 sesi masing-masing 4 JP. Rincian: honor narasumber, konsumsi, dan bahan pelatihan.',
       pj: 'Koordinator Kombel', waktu: 'Februari - Agustus', sumber: 'BOSP Reguler',
@@ -93,7 +93,7 @@
       pj: 'Koordinator Kombel', waktu: 'Januari - Desember', sumber: 'BOSP Reguler',
       langkah: ['Jadwalkan Kombel 2 minggu sekali, 60 menit, di kalender sekolah', 'Pakai 3 pertanyaan: apa yang berhasil, siapa murid yang belum paham, apa yang diubah minggu depan', 'Jurnal refleksi 5 menit seminggu; observasi sejawat sebulan sekali per guru', 'Ukuran berhasil: minimal 80% guru hadir dan mengisi jurnal'],
       lines: [{ u: 'ATK komunitas belajar', k: 'Administrasi kegiatan sekolah', b: 'Januari', v: 2, s: 'paket', h: 500000, kat: 'ATK' }] },
-    { k: 'K12', ind: 'D.1', tema: 'Kualitas Pembelajaran', bidang: 'Pengembangan profesi guru', benahi: 'Pengembangan profesi guru',
+    { k: 'K12', ind: 'D.1', tema: 'Kualitas Pembelajaran', bidang: 'Refleksi guru', benahi: 'Pengembangan profesi guru',
       akar: 'Manajemen kelas Sedang; belanja PTK belum terencana.', kegiatan: 'Pelatihan disiplin positif dan asesmen',
       penj: 'Pelaksanaan: 2 sesi masing-masing 4 JP. Rincian: bahan pelatihan dan narasumber.',
       pj: 'Koordinator Kombel', waktu: 'Februari - Agustus', sumber: 'BOSP Reguler',
@@ -109,7 +109,7 @@
       penj: 'Pelaksanaan: kesepakatan kelas dibuat bersama murid; rutinitas buka dan tutup; observasi bulanan. Tanpa biaya.',
       pj: 'Wali kelas', waktu: 'Januari - Juli', sumber: 'Internal sekolah',
       langkah: ['Kesepakatan kelas di minggu pertama', 'Observasi bulanan'], lines: [] },
-    { k: 'K14', ind: 'E.3', tema: 'Pemanfaatan TIK', bidang: 'Sarana dan TIK', benahi: 'Penyediaan perangkat multimedia pembelajaran',
+    { k: 'K14', ind: 'E.3', tema: 'Pemanfaatan TIK', bidang: 'Sarana', benahi: 'Penyediaan perangkat multimedia pembelajaran',
       akar: 'Perangkat pembelajaran berbasis teknologi masih terbatas.', kegiatan: 'Penyediaan perangkat multimedia',
       penj: 'Pengadaan proyektor dan speaker portabel untuk pembelajaran; pemakaian dicatat di buku inventaris.',
       pj: 'Bendahara sekolah', waktu: 'April', sumber: 'BOSP Reguler',
@@ -120,7 +120,7 @@
       pj: 'Wakil kepala sekolah kesiswaan', waktu: 'Januari - Februari', sumber: 'BOSP Reguler',
       langkah: ['Pasang poster alur lapor di titik strategis'],
       lines: [{ u: 'Poster dan spanduk kampanye', k: 'Administrasi kegiatan sekolah', b: 'Januari', v: 10, s: 'lembar', h: 150000, kat: 'Bahan cetak' }] },
-    { k: 'K21', ind: 'D.10', tema: 'Inklusivitas', bidang: 'Inklusivitas dan kebinekaan', benahi: 'Sosialisasi inklusi dan identifikasi kebutuhan murid',
+    { k: 'K21', ind: 'D.10', tema: 'Inklusivitas', bidang: 'Karakter dan kebinekaan', benahi: 'Sosialisasi inklusi dan identifikasi kebutuhan murid',
       akar: 'Kebutuhan dan rasa aman murid belum diketahui secara rutin.', kegiatan: 'Instrumen identifikasi kebutuhan murid',
       penj: 'Pelaksanaan: survei internal anonim tiap semester untuk memetakan kebutuhan dan rasa aman murid.',
       pj: 'Wakil kepala sekolah kesiswaan', waktu: 'Januari - Juli', sumber: 'BOSP Reguler',
@@ -132,7 +132,7 @@
       pj: 'Wakil kepala sekolah kesiswaan', waktu: 'Juli - Agustus', sumber: 'BOSP Reguler',
       langkah: ['Kelompok belajar campuran', 'Cerita budaya keluarga', 'Pekan budaya tiap tahun'],
       lines: [{ u: 'Dekorasi dan bahan pameran pekan budaya', k: 'Kegiatan pembelajaran dan ekstrakurikuler', b: 'Juli', v: 1, s: 'paket', h: 2500000, kat: 'Bahan pembelajaran' }] },
-    { k: 'E2', ind: 'E.2.1', sub: 'E.2.1', tema: 'Belanja Peningkatan Mutu Guru dan Tendik', bidang: 'Pengembangan profesi guru', benahi: 'Anggarkan pengembangan PTK dalam RKAS',
+    { k: 'E2', ind: 'E.2.1', sub: 'E.2.1', tema: 'Belanja Peningkatan Mutu Guru dan Tendik', bidang: 'Refleksi guru', benahi: 'Anggarkan pengembangan PTK dalam RKAS',
       akar: 'Belum ada anggaran pengembangan PTK yang tercatat, atau belanjanya salah kode.', kegiatan: 'Penyusunan anggaran pengembangan PTK',
       penj: 'Januari: cek realisasi tahun sebelumnya di ARKAS dan SIPLah agar tidak salah kategori. Patuhi juknis BOSP.',
       pj: 'Bendahara sekolah', waktu: 'Januari', sumber: 'Internal sekolah',
@@ -181,11 +181,11 @@
     { kode: 'A.1', label: 'Literasi (murid mencapai minimum)', pantau: 'Asesmen diagnostik tiap semester', pct: true },
     { kode: 'A.2', label: 'Numerasi (murid mencapai minimum)', pantau: 'Simulasi asesmen', pct: true },
     { kode: 'A.3', label: 'Karakter', pantau: 'Observasi dan jurnal' },
-    { kode: 'D.1', label: 'Kualitas Pembelajaran', pantau: 'Supervisi kelas' },
-    { kode: 'D.2.2', label: 'Refleksi Praktik Mengajar', pantau: 'Kehadiran Kombel dan jurnal' },
-    { kode: 'D.4', label: 'Iklim Keamanan', pantau: 'Survei internal anonim' },
-    { kode: 'D.4.8', label: 'Aman dari Kekerasan Seksual', pantau: 'Survei internal anonim dan catatan tindak lanjut', pct: true },
-    { kode: 'D.8', label: 'Iklim Kebinekaan', pantau: 'Survei internal' }
+    { kode: 'D.1', label: 'Kualitas pembelajaran', pantau: 'Supervisi kelas' },
+    { kode: 'D.2.2', label: 'Refleksi praktik mengajar', pantau: 'Kehadiran Kombel dan jurnal' },
+    { kode: 'D.4', label: 'Iklim keamanan', pantau: 'Survei internal anonim' },
+    { kode: 'D.4.8', label: 'Keamanan dari kekerasan seksual', pantau: 'Survei internal anonim dan catatan tindak lanjut' },
+    { kode: 'D.8', label: 'Iklim kebinekaan', pantau: 'Survei internal' }
   ];
 
   // Batas juknis komponen BOSP (menurut Permendikdasmen 8/2026, sesuai contoh)
@@ -194,14 +194,6 @@
     'Pemeliharaan sarana dan prasarana': { max: 20, teks: 'Maksimal 20%' },
     'Pembayaran honor': { max: 20, teks: 'Maksimal 20%' }
   };
-
-  const JADWAL = [
-    ['Januari', 'Langkah keamanan, asesmen awal literasi, dan cek realisasi ARKAS', 'Kepala sekolah'],
-    ['Februari - Juni', 'Kombel, klinik literasi, aksi sosial', 'Koordinator Kombel dan wali kelas'],
-    ['Juli', 'Evaluasi semester, penataan rombel, sosialisasi orang tua', 'Tim sekolah dan komite'],
-    ['Agustus - November', 'Lanjutkan, perbaiki, dokumentasikan bukti', 'Semua guru'],
-    ['Desember', 'Refleksi tahunan dan rencana berikutnya', 'Kepala sekolah dan tim']
-  ];
 
   const KOSONG = [
     { kode: ['C.3', 'C.4'], teks: 'Pelatihan dan Kompetensi PTK: belum ada capaian. Jangan dianggap Merah.' },
@@ -243,8 +235,25 @@
 
   function fmtSkor(kode, skor) {
     if (skor == null) return '-';
-    return fmtN(skor, 2) + (['A.1', 'A.2', 'D.4.8'].indexOf(kode) > -1 ? '%' : '');
+    return fmtN(skor, 2) + (['A.1', 'A.2'].indexOf(kode) > -1 ? '%' : '');
   }
+
+  // Urutan dan teks tetap dari dokumen contoh
+  const KOMP_ORDER = ['Penerimaan murid baru', 'Pengembangan perpustakaan', 'Kegiatan pembelajaran dan ekstrakurikuler',
+    'Asesmen pembelajaran', 'Administrasi kegiatan sekolah', 'Pengembangan profesi guru', 'Langganan daya dan jasa',
+    'Pemeliharaan sarana dan prasarana', 'Penyediaan alat multimedia pembelajaran', 'Pembayaran honor'];
+  const BIDANG_UKUR = [['Keamanan', 'Semua murid tahu cara melapor'], ['Refleksi guru', 'Kehadiran minimal 80%'],
+    ['Literasi', '80% peserta klinik naik level'], ['Numerasi', '2 simulasi; 1 proyek per kelas per bulan'],
+    ['Karakter dan kebinekaan', 'Terlaksana sesuai jadwal'], ['Sarana', 'Prioritas kerusakan ringan selesai']];
+  const JADWAL_RINGKASAN = [['Januari', 'Langkah keamanan, asesmen diagnostik, inventarisasi'],
+    ['Februari - Juni', 'Pelatihan, komunitas belajar, klinik, pemeliharaan'],
+    ['Juli', 'Evaluasi semester dan penyesuaian RKAS'],
+    ['Agustus - Desember', 'Lanjutan program, survei internal, refleksi tahunan']];
+  const JADWAL_RENCANA = [['Januari', 'Langkah darurat keamanan, asesmen awal literasi, cek ARKAS', 'Kepala sekolah'],
+    ['Februari - Juni', 'Kombel, klinik literasi, aksi sosial', 'Koordinator Kombel dan wali kelas'],
+    ['Juli', 'Evaluasi semester, penataan rombel, sosialisasi orang tua', 'Tim sekolah dan komite'],
+    ['Agustus - November', 'Lanjutan, perbaiki, dokumentasikan bukti', 'Semua guru'],
+    ['Desember', 'Refleksi tahunan dan rencana berikutnya', 'Kepala sekolah dan tim']];
 
   // ----------------------------------------------------------
   // Bangun model dokumen dari data Rapor tahun dasar
@@ -304,7 +313,7 @@
     items.forEach(it => it.lines.forEach(l => lines.push({
       kode: it.k, kegiatan: it.kegiatan, komponen: l.k, uraian: l.u, bulan: l.b,
       volume: Number(l.v), satuan: l.s, harga: Number(l.h), jumlah: Math.round(Number(l.v) * Number(l.h) * 100) / 100,
-      indikator: it.ind, program: it.benahi, kat: l.kat || '', sumber: it.sumber
+      indikator: it.ind, program: it.benahi, kat: l.kat || '', sumber: it.sumber, rutin: !!it.rutin
     })));
     const totalAlokasi = lines.reduce((a, l) => a + l.jumlah, 0);
     const pagu = Number(opts.pagu) || 0;
@@ -345,7 +354,7 @@
 
     return {
       tahun: tahun, basis: tahun - 1,
-      sekolah: opts.sekolah || '', npsn: opts.npsn || '', kepala: opts.kepala || '', nip: opts.nip || '',
+      sekolah: opts.sekolah || '', npsn: opts.npsn || '', kota: opts.kota || '', kepala: opts.kepala || '', nip: opts.nip || '',
       pagu: pagu, paguNama: opts.paguNama || 'BOSP Reguler',
       items: items, targets: targets, kosong: kosong,
       rkt: rkt, lines: lines, totalAlokasi: totalAlokasi, rekap: rekap,
@@ -356,26 +365,34 @@
   }
 
   // ----------------------------------------------------------
-  // DOKUMEN EXCEL (sheets: [{nama, rows}])
+  // DOKUMEN EXCEL: gaya mengikuti contoh (Arial 10, header biru 1F4E78,
+  // angka asumsi biru, lebar kolom dan freeze sama)
   // ----------------------------------------------------------
+  const WARNA_SEL = { Kuning: 'FFF2CC', Merah: 'F4CCCC', Hijau: 'E2EFDA' };
+  const uniq = arr => arr.filter((x, i) => arr.indexOf(x) === i);
+
   function sheetsRkt(m) {
     const judul = `RENCANA KERJA TAHUNAN (RKT) ${m.tahun} - ${m.sekolah}`;
-    const dasar = `Dasar: Rapor Pendidikan ${m.basis}. Pagu ${rpN(m.pagu)} (${m.paguNama}). Draf otomatis dari aplikasi; harga dan volume adalah asumsi awal.`;
+    const dasar = `Dasar: Rapor Pendidikan ${m.basis}. Pagu ${rpN(m.pagu)} (${m.paguNama}). Draf otomatis dari aplikasi; angka asumsi berwarna biru.`;
+    const kegiatan = m.rkt.filter(r => r.warna !== 'Rutin');
     const rktRows = [[judul], [dasar], [],
       ['No', 'Identifikasi Masalah / (Indikator Prioritas)', 'Refleksi Akar Masalah', 'Benahi / (Program Tindak Lanjut)', 'Kegiatan Konkret', 'Penjelasan Kegiatan', 'Apakah Kegiatan Membutuhkan Biaya? (Ya/Tidak)']]
       .concat(m.rkt.map((r, i) => [i + 1, r.identifikasi, r.refleksi, r.benahi, r.kegiatan, r.penjelasan, r.biaya]));
+    const fill = m.rkt.map((r, i) => WARNA_SEL[r.warna] ? [5 + i, 2, WARNA_SEL[r.warna]] : null).filter(Boolean);
 
-    const arkasRows = [['RINCIAN ANGGARAN UNTUK ARKAS - ' + m.tahun], ['Angka adalah asumsi awal (volume, harga, dan bulan) dan dapat diubah sebelum disinkronkan ke ARKAS.'], [],
+    const arkasRows = [['RINCIAN ANGGARAN UNTUK ARKAS'], ['Angka biru = asumsi harga/volume; sesuaikan sebelum disinkronkan ke ARKAS.'], [],
       ['Kode', 'Kegiatan', 'Komponen BOSP', 'Uraian Belanja', 'Bulan', 'Jumlah', 'Satuan', 'Harga Satuan', 'Total']]
-      .concat(m.lines.map(l => [l.kode, l.kegiatan, l.komponen, l.uraian, l.bulan, l.volume, l.satuan, l.harga, l.jumlah]));
+      .concat(m.lines.map(l => [l.kode, l.kegiatan, l.komponen, l.uraian, l.bulan, l.volume, l.satuan, l.harga, l.jumlah]))
+      .concat([['', '', '', '', '', '', '', 'TOTAL', m.totalAlokasi]]);
 
-    const rekapRows = [['REKAP PAGU DAN BATAS JUKNIS BOSP - ' + m.tahun], ['Batas mengacu Permendikdasmen 8/2026. Pagu dan alokasi dihitung otomatis dari Rincian ARKAS.'], [],
-      ['Pagu ' + m.paguNama, m.pagu], [],
+    const rekapRows = [['REKAP PAGU DAN BATAS JUKNIS BOSP'], ['Batas mengacu Permendikdasmen 8/2026; status dihitung otomatis dari Rincian ARKAS.'],
+      ['Pagu BOS Reguler', m.pagu], [],
       ['Komponen', 'Jumlah', '% Pagu', 'Batas', 'Status']]
-      .concat(m.rekap.map(r => [r.nama, r.jumlah, m.pagu ? Math.round(r.persen * 100) / 100 : '', r.batas, r.status]))
-      .concat([['TOTAL ALOKASI', m.totalAlokasi, m.pagu ? Math.round(m.totalAlokasi / m.pagu * 10000) / 100 : '', 'Sama dengan pagu', m.totalAlokasi <= m.pagu ? 'Sesuai' : 'Melebihi pagu'],
-        ['Belum dialokasikan', m.pagu - m.totalAlokasi, '', '', m.pagu - m.totalAlokasi >= 0 ? 'Masih tersedia' : 'Melebihi pagu'],
-        ['Program prioritas (K)', m.totalAlokasi, '', '', '']]);
+      .concat(rekapUrut(m).map(r => [r.nama, r.jumlah, m.pagu ? Math.round(r.persen * 100) / 100 : '', r.batas, r.status]))
+      .concat([['Program prioritas (K)', m.totalAlokasi - hitungOperasional(m), '', '', ''],
+        ['Operasional rutin (R)', hitungOperasional(m), '', '', ''],
+        ['TOTAL ALOKASI', m.totalAlokasi, m.pagu ? Math.round(m.totalAlokasi / m.pagu * 10000) / 100 : '', 'Sama dengan pagu', m.totalAlokasi <= m.pagu ? 'Sesuai' : 'Melebihi pagu'],
+        ['Belum dialokasikan', m.pagu - m.totalAlokasi, '', '', m.pagu - m.totalAlokasi >= 0 ? 'Masih tersedia' : 'Melebihi pagu']]);
 
     const targetRows = [['TARGET ' + m.tahun + ' (usulan, disepakati bersama komite)'], ['BOS Kinerja: 10% satuan berkinerja terbaik; rencana ini tidak menjamin sekolah terpilih.'], [],
       ['Indikator', 'Baseline ' + m.basis, 'Target ' + m.tahun, 'Cara pantau']]
@@ -385,158 +402,203 @@
         t.pantau]));
 
     return [
-      { nama: 'RKT ' + m.tahun, rows: rktRows },
-      { nama: 'Rincian ARKAS', rows: arkasRows },
-      { nama: 'Rekap Pagu', rows: rekapRows },
-      { nama: 'Target Kinerja', rows: targetRows }
+      { nama: 'RKT ' + m.tahun, rows: rktRows, gaya: { judulSize: 14, hdr: 4, widths: [5, 24, 28, 22, 24, 75, 15], freeze: 4, fill: fill } },
+      { nama: 'Rincian ARKAS', rows: arkasRows, gaya: { judulSize: 14, hdr: 4, widths: [7, 42, 36, 42, 22, 9, 15, 16, 18], freeze: 4, blue: [6, 8], money: [8, 9] } },
+      { nama: 'Rekap Pagu', rows: rekapRows, gaya: { judulSize: 14, hdr: 5, widths: [44, 20, 12, 18, 16], freeze: 5, biruSel: [[3, 2]], money: [2] } },
+      { nama: 'Target Kinerja', rows: targetRows, gaya: { judulSize: 14, hdr: 4, widths: [46, 16, 16, 44], freeze: 4 } }
     ];
   }
 
   function sheetsStokOpname(m) {
-    const kategoriAsal = bhp => bhp.kat || '-';
-    const daftar = [['DAFTAR BARANG HABIS PAKAI ' + m.tahun + ' - ' + m.sekolah], ['Sumber: RKT dan Rincian ARKAS ' + m.tahun + ' (draf). Kode rekening diisi dari ARKAS.'], [],
+    const daftar = [['DAFTAR BARANG HABIS PAKAI ' + m.tahun + ' - ' + m.sekolah], ['Sumber: draf RKT dan Rincian ARKAS ' + m.tahun + '. Kode rekening diisi dari ARKAS.'], [],
       ['No', 'Kode RKT', 'Kategori / Jenis Barang', 'Kode Rekening (isi dari ARKAS)', 'Nama Spesifik Barang', 'Satuan', 'Volume Total', 'Harga Satuan', 'Nilai Anggaran']]
-      .concat(m.bhp.map(b => [b.no, b.kode, kategoriAsal(b), '', b.uraian, b.satuan, b.volume, b.harga, b.jumlah]));
-
-    const sheets = [{ nama: 'Daftar Barang', rows: daftar }];
+      .concat(m.bhp.map((b, i) => [i + 1, b.kode, b.kat || '-', '', b.uraian, b.satuan, b.volume, b.harga, b.jumlah]));
+    const sheets = [{ nama: 'Daftar Barang', rows: daftar, gaya: { judulSize: 13, hdr: 4, widths: [5, 10, 24, 20, 44, 14, 11, 14, 16], freeze: 4, freezeCols: 3, blue: [7, 8], money: [8, 9] } }];
     for (let bln = 0; bln < 12; bln++) {
       const rows = [['STOK OPNAME ' + BULAN[bln].toUpperCase() + ' ' + m.tahun + ' - ' + m.sekolah],
-        ['Kolom kuning diisi petugas. Bila kolom Hitung Fisik kosong, petugas belum menghitung.'],
-        ['No', 'Nama Barang', 'Satuan', 'Saldo Awal', 'Masuk Rencana', 'Masuk Riil', 'Pakai Rencana', 'Pakai Riil', 'Saldo Akhir (Buku)', 'Hitung Fisik', 'Selisih (Fisik - Buku)']];
+        ['Kolom kuning diisi petugas. Bila Hitung Fisik kosong, petugas belum menghitung.'], [],
+        ['No', 'Nama Barang', 'Satuan', 'Saldo Awal', 'Masuk Rencana', 'Masuk Riil', 'Pakai Rencana', 'Pakai Riil', 'Saldo Akhir (Buku)', 'Hitung Fisik', 'Selisih (Fisik - Buku)', 'Keterangan']];
       m.bhp.forEach((b, i) => {
-        const daftarBulan = PBDGEN_expandBulan(b.bulan);
-        const namaBulan = BULAN[bln];
-        const masuk = daftarBulan.indexOf(namaBulan) > -1 ? Math.round((b.volume / daftarBulan.length) * 100) / 100 : 0;
-        const pakai = masuk; // pemakaian mengikuti belanja pada bulan yang sama
-        rows.push([i + 1, b.uraian, b.satuan, 0, masuk, '', pakai, '', 0, '', '']);
+        const baris = 5 + i;
+        const daftarBulan = expandBulan(b.bulan);
+        const masuk = daftarBulan.indexOf(BULAN[bln]) > -1 ? Math.round((b.volume / daftarBulan.length) * 100) / 100 : 0;
+        rows.push([i + 1, `='Daftar Barang'!E${baris}`, `='Daftar Barang'!F${baris}`, 0, masuk, '', masuk, '', 0, '', '', '']);
       });
-      sheets.push({ nama: BULAN[bln], rows: rows });
+      const fill = [];
+      m.bhp.forEach((b, i) => { [6, 8, 10].forEach(c => fill.push([5 + i, c, 'FFF2CC'])); });
+      sheets.push({ nama: BULAN[bln], rows: rows, gaya: { judulSize: 13, hdr: 4, widths: [5, 42, 14, 11, 11, 10, 11, 10, 13, 10, 13, 22], freeze: 4, freezeCols: 3, fill: fill } });
     }
     return sheets;
   }
 
+  function rekapUrut(m) {
+    const idx = n => { const k = KOMP_ORDER.indexOf(n); return k < 0 ? 99 : k; };
+    return m.rekap.slice().sort((a, b) => idx(a.nama) - idx(b.nama));
+  }
+  function hitungOperasional(m) { return m.lines.filter(l => l.rutin).reduce((a, l) => a + l.jumlah, 0); }
+
   // ----------------------------------------------------------
-  // DOKUMEN PDF (HTML untuk dicetak)
+  // DOKUMEN PDF (HTML untuk dicetak). Rencana Aksi: Letter, judul serif.
+  // Ringkasan Eksekutif: A4, Arial, judul tengah tebal.
   // ----------------------------------------------------------
-  const CSS = `@page { size: A4; margin: 16mm 14mm; }
-    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #2B1219; font-size: 10.5pt; line-height: 1.45; }
-    h1 { font-size: 15pt; margin: 0 0 4px; color: #4A1224; }
-    h2 { font-size: 12pt; margin: 16px 0 6px; color: #6D1F37; border-bottom: 1px solid #E8D3D9; padding-bottom: 3px; }
-    h3 { font-size: 10.5pt; margin: 10px 0 4px; color: #4A1224; }
-    .kop { text-align: center; border-bottom: 3px solid #6D1F37; padding-bottom: 8px; margin-bottom: 10px; }
-    .sub { color: #544245; font-size: 9.5pt; }
-    table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 4px; page-break-inside: auto; }
+  const CSS_RENCANA = `@page { size: Letter; margin: 22mm 20mm 22mm 20mm;
+      @bottom-right { content: counter(page) " / " counter(pages); font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; color: #616161; } }
+    body { font-family: Arial, Helvetica, sans-serif; color: #1F1E1D; font-size: 10pt; line-height: 1.5; }
+    h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 26pt; line-height: 1.2; margin: 0 0 8px; color: #1F1E1D; }
+    .sub { color: #616161; font-size: 9.5pt; margin: 0 0 12px; }
+    h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 17pt; margin: 22px 0 8px; color: #1F1E1D; }
+    h3 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 13pt; margin: 16px 0 6px; color: #1F1E1D; }
+    p { margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 8px 0 12px; page-break-inside: auto; }
     tr { page-break-inside: avoid; }
-    th, td { border: 1px solid #E8D3D9; padding: 4px 6px; text-align: left; vertical-align: top; }
-    th { background: #FBF3F5; color: #4A1224; }
-    .num { text-align: right; white-space: nowrap; }
-    .chip { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 8.5pt; }
-    .merah { background: #FEE2E2; color: #991B1B; } .kuning { background: #FEF9C3; color: #854D0E; } .hijau { background: #DCFCE7; color: #166534; }
-    .box { border: 1px solid #E8D3D9; border-radius: 6px; padding: 6px 9px; margin: 6px 0; }
-    .ttd { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 30px; text-align: center; font-size: 9.5pt; }
-    .ttd div { height: 64px; }
-    ul { margin: 4px 0 4px 18px; padding: 0; } li { margin: 2px 0; }
+    th { background: #F3F3F3; color: #616161; text-align: left; font-weight: 600; padding: 7px 9px; border: 1px solid #DFDFDF; }
+    td { padding: 8px 9px; border: 1px solid #DFDFDF; vertical-align: top; }
+    ol, ul { padding-left: 20px; margin: 6px 0; } li { margin: 3px 0; }
     .no-print { margin: 10px 0; } @media print { .no-print { display: none; } }`;
 
-  const chip = w => `<span class="chip ${w === 'Merah' ? 'merah' : w === 'Kuning' ? 'kuning' : 'hijau'}">${esc(w || '-')}</span>`;
+  const CSS_RINGKASAN = `@page { size: A4; margin: 18mm 18mm 18mm 18mm;
+      @bottom-right { content: "Halaman " counter(page); font-family: Arial, Helvetica, sans-serif; font-size: 8pt; color: #000; } }
+    body { font-family: Arial, Helvetica, sans-serif; color: #000; font-size: 9.5pt; line-height: 1.4; }
+    .judul { text-align: center; font-weight: 700; font-size: 14pt; margin: 0 0 6px; text-transform: uppercase; }
+    .sub { text-align: center; font-size: 9pt; margin: 0; }
+    h2 { font-size: 12pt; font-weight: 700; margin: 14px 0 6px; }
+    p { margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4px 0 8px; page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    th { background: #D9E2F3; font-weight: 700; text-align: left; padding: 4px 6px; border: 1px solid #808080; }
+    td { padding: 4px 6px; border: 1px solid #808080; vertical-align: top; }
+    .num { text-align: right; white-space: nowrap; }
+    .ttd { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 24px; text-align: center; font-size: 9pt; }
+    .ttd div { min-height: 60px; }
+    .no-print { margin: 10px 0; } @media print { .no-print { display: none; } }`;
+
+  const chipTxt = w => w || '-';
 
   function htmlRencana(m) {
-    const blokMerah = m.kelompokMerah.map(g => `
-      <h3>${esc(g.key)} ${esc(g.nama)} (${fmtSkor(g.key, g.skor)}, ${esc(g.cap)})</h3>
-      <div class="box"><strong>Analisis akar masalah:</strong> ${esc(g.items[0].akar)}</div>
-      ${g.items.map(i => `<div class="box"><strong>Rencana aksi (benahi):</strong> ${esc(i.benahi)}<br>
-        <strong>Langkah implementasi:</strong><ul>${i.langkah.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}`).join('');
+    const fs = (k, skor) => skor == null ? '-' : fmtN(skor, 2) + (['A.1', 'A.2', 'D.4.8'].indexOf(k) > -1 ? '%' : '');
+    const URUT_MERAH = ['D.2.2', 'E.2.1', 'D.19.6', 'E.7.6'];
+    const kelompokUrut = m.kelompokMerah.slice().sort((a, b) => {
+      const pa = a.items.some(i => i.darurat) ? 0 : 1, pb = b.items.some(i => i.darurat) ? 0 : 1;
+      const ka = URUT_MERAH.indexOf(a.key), kb = URUT_MERAH.indexOf(b.key);
+      return (pa - pb) || ((ka < 0 ? 99 : ka) - (kb < 0 ? 99 : kb));
+    });
+    const kolKiri = kelompokUrut.map((g, gi) => {
+      const kepala = `<h3>${gi + 1}. ${esc(g.key)} ${esc(g.items[0].tema)} (${fs(g.key, g.skor)})</h3>`;
+      const isi = g.items.map(i => {
+        const darurat = i.darurat ? `<p>Angka ini berasal dari survei. Ia bukan bukti adanya kasus tertentu, tetapi cukup serius untuk ditindaklanjuti segera tanpa menunggu tahun anggaran baru.</p>` : '';
+        return `${darurat}
+          <table><thead><tr><th>Analisis akar masalah</th><th>Rencana aksi (Benahi)</th></tr></thead>
+          <tbody><tr><td>${esc(i.akar)}</td><td>${esc(i.benahi)}</td></tr></tbody></table>
+          <p><strong>Langkah implementasi:</strong></p><ul>${i.langkah.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+      }).join('');
+      return kepala + isi;
+    }).join('');
 
-    const tabelKuning = m.kuning.length ? `<table><thead><tr><th>Indikator (skor)</th><th>Akar masalah (dugaan)</th><th>Rencana aksi</th><th>Langkah implementasi</th></tr></thead><tbody>
-      ${m.kuning.map(i => `<tr><td>${esc(i.ind)} ${esc(i.tema)} (${fmtSkor(i.st.kode, i.skor)})</td><td>${esc(i.akar)}</td><td>${esc(i.benahi)}</td><td>${esc(i.langkah.join('; '))}</td></tr>`).join('')}
-      </tbody></table>` : '<p>Tidak ada indikator Kuning pada data dasar.</p>';
+    const tabelUmum = (judulKolom, baris) => `<table><thead><tr>${judulKolom.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${baris.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const kuning = m.kuning.length ? tabelUmum(['Indikator (skor)', 'Akar masalah (dugaan)', 'Rencana aksi', 'Langkah implementasi'],
+      m.kuning.map(i => [esc(`${i.ind} ${i.tema} (${fs(i.st.kode, i.skor)})`), esc(i.akar), esc(i.benahi), esc(i.langkah.join('; '))])) : '<p>Tidak ada indikator Kuning pada data dasar.</p>';
+    const hijau = m.hijau.length ? tabelUmum(['Indikator (skor)', 'Akar kekuatan atau risiko', 'Strategi dan inovasi', 'Langkah implementasi'],
+      m.hijau.map(i => [esc(`${i.ind} ${i.tema} (${fs(i.st.kode, i.skor)})`), esc(i.akar), esc(i.benahi), esc(i.langkah.join('; '))])) : '<p>Tidak ada indikator Hijau pada data dasar.</p>';
+    const jumlahMerah = m.items.filter(i => i.warna === 'Merah').length;
+    const jumlahHijau = m.items.filter(i => i.warna === 'Hijau').length;
+    const jumlahKuning = m.items.filter(i => i.warna === 'Kuning').length;
+    const daruratTeks = m.prioritas.darurat.length ? esc(m.prioritas.darurat.map(i => i.namaInd).filter((x, i, a) => a.indexOf(x) === i).join('; ')) : 'tidak ada.';
+    const utamaTeks = m.prioritas.utama.length ? esc([...new Set(m.prioritas.utama.map(i => i.namaInd))].join('; ')) : 'tidak ada.';
+    const pendukungTeks = m.prioritas.pendukung.length ? esc([...new Set(m.prioritas.pendukung.map(i => i.namaInd))].join('; ')) : 'tidak ada.';
+    const kosongTeks = m.kosong.length ? m.kosong.map(t => `<li>${esc(t)}</li>`).join('') : '<li>Semua indikator yang dipakai sudah memiliki capaian.</li>';
 
-    const tabelHijau = m.hijau.length ? `<table><thead><tr><th>Indikator (skor)</th><th>Akar kekuatan atau risiko</th><th>Strategi dan inovasi</th><th>Langkah implementasi</th></tr></thead><tbody>
-      ${m.hijau.map(i => `<tr><td>${esc(i.ind)} ${esc(i.tema)} (${fmtSkor(i.st.kode, i.skor)})</td><td>${esc(i.akar)}</td><td>${esc(i.benahi)}</td><td>${esc(i.langkah.join('; '))}</td></tr>`).join('')}
-      </tbody></table>` : '<p>Tidak ada indikator Hijau pada data dasar.</p>';
-
-    const urutan = `<ol>
-      <li><strong>Darurat</strong> (mulai minggu ini): ${m.prioritas.darurat.length ? esc([...new Set(m.prioritas.darurat.map(i => i.namaInd))].join('; ')) : 'tidak ada indikator darurat.'}</li>
-      <li><strong>Utama</strong>: ${m.prioritas.utama.length ? esc([...new Set(m.prioritas.utama.map(i => i.ind + ' ' + i.tema))].join('; ')) : 'tidak ada.'}</li>
-      <li><strong>Pendukung</strong>: ${m.prioritas.pendukung.length ? esc([...new Set(m.prioritas.pendukung.map(i => i.ind + ' ' + i.tema))].join('; ')) : 'tidak ada.'}</li></ol>`;
-
-    const merahDarurat = m.prioritas.darurat.length
-      ? `<p>Darurat: keamanan murid dari kekerasan seksual pada data dasar bernilai ${esc(fmtSkor('D.4.8', (m.targets.find(t => t.kode === 'D.4.8') || {}).baseline))}. Angka ini berasal dari survei; bukan bukti adanya kasus tertentu, tetapi perlu ditindaklanjuti segera tanpa menunggu anggaran baru.</p>` : '';
-
-    return `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rencana Aksi PBD ${m.tahun} - ${esc(m.sekolah)}</title><style>${CSS}</style></head><body>
+    return `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rencana Aksi PBD ${m.tahun} - ${esc(m.sekolah)}</title><style>${CSS_RENCANA}</style></head><body>
       <div class="no-print"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button></div>
-      <div class="kop"><h1>RENCANA AKSI PBD ${m.tahun}</h1><div class="sub">${esc(m.sekolah)} • NPSN ${esc(m.npsn)}</div>
-        <div class="sub">Sumber: Rapor Pendidikan ${m.basis} • Draf untuk dibahas bersama guru dan komite</div></div>
+      <h1>Rencana Aksi PBD ${m.tahun} – ${esc(m.sekolah)}</h1>
+      <div class="sub">Sumber: Rapor Pendidikan ${m.basis} · Draf untuk dibahas bersama guru dan komite</div>
 
       <h2>Ringkasan</h2>
-      <p>Capaian dasar: ${m.items.length} kegiatan terpetakan dari ${m.items.filter(i => i.warna === 'Hijau').length} indikator Hijau, ${m.items.filter(i => i.warna === 'Kuning').length} Kuning, dan ${m.items.filter(i => i.warna === 'Merah').length} Merah. Status mengikuti label rapor: Kurang = Merah, Sedang = Kuning, Baik = Hijau. Akar masalah adalah dugaan awal yang perlu diuji lewat observasi dan diskusi.</p>
-      <h3>Urutan prioritas</h3>${urutan}
+      <p>Capaian dasar: ${m.items.length} kegiatan terpetakan, terdiri atas ${jumlahHijau} kegiatan pada indikator Hijau, ${jumlahKuning} pada indikator Kuning, dan ${jumlahMerah} pada indikator Merah.</p>
+      <p>Urutan prioritas:</p>
+      <ol>
+        <li><strong>Darurat (mulai minggu ini):</strong> ${daruratTeks}.</li>
+        <li><strong>Utama:</strong> ${utamaTeks}.</li>
+        <li><strong>Pendukung:</strong> ${pendukungTeks}.</li>
+      </ol>
+      <p>Status mengikuti label rapor: Kurang = Merah, Sedang = Kuning, Baik = Hijau. Akar masalah di bawah adalah <strong>dugaan awal</strong> yang perlu diuji lewat observasi dan diskusi.</p>
 
-      <h2>Merah: langkah darurat</h2>${merahDarurat}${blokMerah || '<p>Tidak ada indikator Merah pada data dasar.</p>'}
+      <h2>Merah: langkah darurat</h2>${kolKiri || '<p>Tidak ada indikator Merah pada data dasar.</p>'}
 
-      <h2>Kuning: langkah menuju Hijau</h2>${tabelKuning}
+      <h2>Kuning: langkah menuju Hijau</h2>${kuning}
 
-      <h2>Hijau: pertahankan dan inovasikan</h2>${tabelHijau}
+      <h2>Hijau: pertahankan dan inovasikan</h2>${hijau}
 
       <h2>Data yang belum tersedia</h2>
-      <ul>${m.kosong.map(t => `<li>${esc(t)}</li>`).join('') || '<li>Semua indikator yang dipakai sudah memiliki capaian.</li>'}</ul>
+      <ul>${kosongTeks}</ul>
 
       <h2>Jadwal ${m.tahun}</h2>
-      <table><thead><tr><th>Waktu</th><th>Fokus</th><th>Penanggung jawab (usulan)</th></tr></thead><tbody>
-      ${JADWAL.map(j => `<tr><td>${esc(j[0])}</td><td>${esc(j[1])}</td><td>${esc(j[2])}</td></tr>`).join('')}</tbody></table>
-      <p class="sub">Harga, volume, dan bulan pada dokumen ini adalah asumsi awal. Penanggung jawab adalah usulan dan dapat disesuaikan.</p>
+      ${tabelUmum(['Waktu', 'Fokus', 'Penanggung jawab (usulan)'], JADWAL_RENCANA.map(j => [esc(j[0]), esc(j[1]), esc(j[2])]))}
     </body></html>`;
   }
 
   function htmlRingkasan(m) {
-    const paguTot = m.totalAlokasi;
-    const kpi = m.targets.map(t => `<tr><td>${esc(t.label)}</td><td class="num">${t.baseline == null ? '-' : (t.pct ? fmtN(t.baseline, 2) + '%' : fmtN(t.baseline, 2))}</td>
-      <td class="num">${t.target == null ? '-' : (t.pct ? t.target + '%' : t.target)}</td></tr>`).join('');
-    const program = (() => {
-      const map = {};
-      m.items.forEach(i => { if (!map[i.bidang]) map[i.bidang] = { kegiatan: [], keluaran: [] }; map[i.bidang].kegiatan.push(i.kegiatan); map[i.bidang].keluaran.push(i.benahi); });
-      return Object.keys(map).map(b => `<tr><td>${esc(b)}</td><td>${esc([...new Set(map[b].kegiatan)].join('; '))}</td></tr>`).join('');
-    })();
-    const anggaran = m.rekap.map(r => `<tr><td>${esc(r.nama)}</td><td class="num">${rpN(r.jumlah)}</td><td class="num">${fmtN(r.persen, 1)}%</td><td>${esc(r.status)}</td></tr>`).join('');
-    return `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Ringkasan Eksekutif PBD dan RKAS ${m.tahun}</title><style>${CSS}</style></head><body>
+    const ukuran = new Map(BIDANG_UKUR);
+    const KEG_RINGKAS = {
+      'Keamanan': 'Sosialisasi perlindungan anak, jalur lapor, piket, kampanye',
+      'Refleksi guru': 'Komunitas belajar 2 mingguan, supervisi',
+      'Literasi': 'Asesmen diagnostik, klinik, buku dan pojok baca',
+      'Numerasi': 'Proyek data, bank soal, simulasi',
+      'Karakter dan kebinekaan': 'Aksi sosial, proyek, pekan budaya, inklusi',
+      'Sarana': 'Pemeliharaan ringan titik rawan'
+    };
+    const programRows = BIDANG_UKUR.map(([bidang]) => {
+      const ada = m.items.some(i => i.bidang === bidang && i.warna !== 'Rutin');
+      if (!ada) return null;
+      return [bidang, KEG_RINGKAS[bidang] || '', ukuran.get(bidang)];
+    }).filter(Boolean);
+    const operasional = hitungOperasional(m);
+    const prioritasNilai = m.totalAlokasi - operasional;
+    const capaian = m.targets.map(t => [esc(t.label), t.baseline == null ? '-' : (t.pct ? fmtN(t.baseline, 2) + '%' : fmtN(t.baseline, 2)),
+      t.target == null ? '-' : (t.pct ? t.target + '%' : String(t.target))]);
+    const anggaran = rekapUrut(m).map(r => [esc(r.nama), rpN(r.jumlah), (m.pagu ? fmtN(r.persen, 1) : '-') + '%']);
+    const tabel = (head, rows, kelas) => `<table><thead><tr>${head.map((h, i) => `<th${kelas && kelas[i] ? ` class="${kelas[i]}"` : ''}>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${kelas && kelas[i] ? ` class="${kelas[i]}"` : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const tanggalKota = m.kota ? `, ${esc(m.kota)}` : '';
+
+    return `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Ringkasan Eksekutif PBD dan RKAS ${m.tahun}</title><style>${CSS_RINGKASAN}</style></head><body>
       <div class="no-print"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button></div>
-      <div class="kop"><h1>RINGKASAN EKSEKUTIF PBD DAN RANCANGAN RKAS ${m.tahun}</h1>
-        <div class="sub">${esc(m.sekolah)} (NPSN ${esc(m.npsn)}), ${esc(m.kota || '')}</div>
-        <div class="sub">Lampiran rapat bersama Dinas Pendidikan dan Komite Sekolah | DRAF untuk dibahas</div></div>
+      <div class="judul">Ringkasan Eksekutif PBD dan Rancangan RKAS ${m.tahun}</div>
+      <p class="sub">${esc(m.sekolah)} (NPSN ${esc(m.npsn)})${tanggalKota}</p>
+      <p class="sub">Lampiran rapat bersama Dinas Pendidikan dan Komite Sekolah | DRAF untuk dibahas</p>
 
       <h2>1. Tujuan</h2>
-      <p>Meningkatkan mutu layanan berdasarkan Rapor Pendidikan ${m.basis}, dengan sasaran masuk kelompok sekolah terbaik di kota. BOS Kinerja diberikan kepada 10% satuan pendidikan berkinerja terbaik; rencana ini tidak menjamin sekolah terpilih.</p>
+      <p>Meningkatkan mutu layanan berdasarkan Rapor Pendidikan ${m.basis}, dengan sasaran masuk kelompok sekolah terbaik di ${esc(m.kota || 'kota')}. BOS Kinerja diberikan kepada 10% satuan pendidikan berkinerja terbaik; rencana ini tidak menjamin sekolah terpilih.</p>
 
       <h2>2. Capaian dan target</h2>
-      <table><thead><tr><th>Indikator</th><th class="num">${m.basis}</th><th class="num">Target ${m.tahun}</th></tr></thead><tbody>${kpi}</tbody></table>
+      ${tabel(['Indikator', String(m.basis), 'Target ' + m.tahun], capaian, [null, 'num', 'num'])}
 
       <h2>3. Prioritas</h2>
-      <div class="box"><strong>Mendesak:</strong> ${m.prioritas.darurat.length ? 'keamanan murid dari kekerasan seksual. Tindak lanjuti segera tanpa menunggu anggaran: edukasi sesuai usia, jalur lapor tepercaya, piket di titik rawan, dan penanganan sesuai Permendikdasmen 6/2026.' : 'tidak ada indikator darurat pada data dasar.'}</div>
-      <div class="box"><strong>Utama:</strong> ${m.prioritas.utama.length ? esc([...new Set(m.prioritas.utama.map(i => i.tema))].join('; ')) : 'tidak ada.'}</div>
-      <div class="box"><strong>Penguatan:</strong> ${m.prioritas.pendukung.length ? esc([...new Set(m.prioritas.pendukung.map(i => i.tema))].join('; ')) : 'tidak ada.'}</div>
+      <p><strong>Mendesak:</strong> ${m.prioritas.darurat.length ? 'skor keamanan murid dari kekerasan seksual pada data dasar. Angka ini hasil survei, bukan bukti adanya kasus, tetapi perlu ditindaklanjuti segera tanpa menunggu anggaran: edukasi sesuai usia, jalur lapor tepercaya, piket di titik rawan, dan penanganan sesuai Permendikdasmen 6/2026.' : 'tidak ada indikator darurat pada data dasar.'}</p>
+      <p><strong>Utama:</strong> ${m.prioritas.utama.length ? esc([...new Set(m.prioritas.utama.map(i => i.tema))].join('; ')) : 'tidak ada.'}.</p>
+      <p><strong>Penguatan:</strong> ${m.prioritas.pendukung.length ? esc([...new Set(m.prioritas.pendukung.map(i => i.tema))].join('; ')) : 'tidak ada.'}.</p>
 
       <h2>4. Program utama</h2>
-      <table><thead><tr><th>Bidang</th><th>Kegiatan</th></tr></thead><tbody>${program}</tbody></table>
+      ${tabel(['Bidang', 'Kegiatan', 'Ukuran berhasil'], programRows)}
 
       <h2>5. Rancangan anggaran (pagu ${rpN(m.pagu)})</h2>
-      <table><thead><tr><th>Komponen</th><th class="num">Jumlah</th><th class="num">Porsi</th><th>Status</th></tr></thead><tbody>${anggaran}
-        <tr><th>Total alokasi</th><th class="num">${rpN(paguTot)}</th><th class="num">${m.pagu ? fmtN(paguTot / m.pagu * 100, 1) : '-'}%</th><th>${paguTot <= m.pagu ? 'Sesuai pagu' : 'Melebihi pagu'}</th></tr>
-      </tbody></table>
-      <p class="sub">Harga dan volume masih perkiraan. Batas komponen mengacu Permendikdasmen 8/2026.</p>
+      ${tabel(['Komponen', 'Jumlah', 'Porsi'], anggaran.concat([['<strong>Total</strong>', '<strong>' + rpN(m.totalAlokasi) + '</strong>', '<strong>' + (m.pagu ? fmtN(m.totalAlokasi / m.pagu * 100, 0) : '0') + '%</strong>']]), [null, 'num', 'num'])}
+      <p>Program prioritas ${rpN(prioritasNilai)}; operasional rutin ${rpN(operasional)}. Buku, honor, dan pemeliharaan berada dalam batas Permendikdasmen 8/2026. Harga dan volume masih perkiraan.</p>
 
       <h2>6. Jadwal</h2>
-      <table><thead><tr><th>Waktu</th><th>Agenda</th></tr></thead><tbody>${JADWAL.map(j => `<tr><td>${esc(j[0])}</td><td>${esc(j[1])}</td></tr>`).join('')}</tbody></table>
+      ${tabel(['Waktu', 'Agenda'], JADWAL_RINGKASAN.map(j => [esc(j[0]), esc(j[1])]))}
 
       <h2>7. Keputusan yang dimohonkan</h2>
       <p>(a) Menyetujui prioritas program; (b) memberi masukan atas rancangan anggaran sebelum finalisasi di ARKAS; (c) mendukung keamanan murid, kegiatan membaca di rumah, dan pemantauan 7 Kebiasaan.</p>
 
       <h2>8. Pengesahan</h2>
-      <div class="ttd"><div>Ketua Komite Sekolah<br><br><br>(..........................)</div>
-        <div>Kepala Sekolah<br><br><br>${esc(m.kepala || '(..........................)')}<br>${m.nip ? 'NIP. ' + esc(m.nip) : ''}</div>
-        <div>Mengetahui, Dinas Pendidikan<br><br><br>(..........................)</div></div>
+      <div class="ttd">
+        <div>Ketua Komite Sekolah<br><br><br>(........................)</div>
+        <div>Kepala Sekolah<br><br><br>(........................)</div>
+        <div>Mengetahui, Dinas Pendidikan<br><br><br>(........................)</div>
+      </div>
     </body></html>`;
   }
 
-  const PBDGEN_expandBulan = expandBulan;
-  root.PBDGEN = { CAT: CAT, build: build, sheetsRkt: sheetsRkt, sheetsStokOpname: sheetsStokOpname, htmlRencana: htmlRencana, htmlRingkasan: htmlRingkasan, defaultTarget: defaultTarget };
+  root.PBDGEN = { CAT: CAT, expandBulan: expandBulan, build: build, sheetsRkt: sheetsRkt, sheetsStokOpname: sheetsStokOpname, htmlRencana: htmlRencana, htmlRingkasan: htmlRingkasan, defaultTarget: defaultTarget };
 })(typeof window !== 'undefined' ? window : globalThis);
