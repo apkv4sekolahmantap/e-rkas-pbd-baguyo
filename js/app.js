@@ -153,7 +153,8 @@ function buatSidebarTop() {
   $('#roleBadge').textContent = S.user ? S.user.peran : '—';
   const tahunSel = $('#tahunSelect');
   const list = (d && d.tahunList) || [];
-  tahunSel.innerHTML = list.map(t => `<option value="${t}" ${Number(t) === Number(S.tahun) ? 'selected' : ''}>Tahun ${t}</option>`).join('');
+  const aktif = Number((d && d.pengaturan || {}).tahun_aktif) || 0;
+  tahunSel.innerHTML = list.map(t => `<option value="${t}" ${Number(t) === Number(S.tahun) ? 'selected' : ''}>Tahun ${t}${Number(t) === aktif ? ' (Berjalan)' : ''}</option>`).join('');
   const navItem = NAV.find(n => n.id === S.view);
   $('#tbTitle').textContent = navItem ? navItem.label : '';
   const dot = (d && isKepsek() && d.status.some(s => s.status === 'Diajukan'));
@@ -1052,17 +1053,51 @@ function renderDokumen() {
 // ============================================================
 // VIEW: PENGATURAN
 // ============================================================
+function bukaHapusSemua() {
+  $('#modalCard').className = 'modal-card sm';
+  $('#modalCard').innerHTML = `
+    <div class="modal-head"><h3>Hapus Semua Data?</h3>
+      <button type="button" class="icon-btn" data-act="tutup-modal" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button></div>
+    <div class="modal-body">
+      <div class="warn-box"><span class="material-symbols-outlined">warning</span>
+        <div>Seluruh data perencanaan, anggaran, realisasi, dan referensi akan dikosongkan untuk semua tahun. Cadangan dibuat otomatis sebelum penghapusan, tetapi aplikasi akan kembali kosong.</div></div>
+      <div class="field mt-16"><label class="field-label" for="hapusKonfirm">Ketik <strong>HAPUS SEMUA</strong> untuk melanjutkan</label>
+        <input class="input" id="hapusKonfirm" autocomplete="off"/></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-act="tutup-modal">Batal</button>
+      <button class="btn btn-danger" id="btnHapusSemua" data-act="konfirm-hapus-semua" disabled>Hapus Semua Data</button>
+    </div>`;
+  $('#modal').classList.remove('hidden');
+  const inp = $('#hapusKonfirm'), btn = $('#btnHapusSemua');
+  inp.addEventListener('input', () => { btn.disabled = inp.value.trim() !== 'HAPUS SEMUA'; });
+  setTimeout(() => inp.focus(), 30);
+}
+
 function renderPengaturan() {
   const d = S.data;
   const peng = d.pengaturan;
   const bisaKelola = isOperator();
   const dis = bisaKelola ? '' : 'disabled';
   const pengguna = S.pengguna || [];
+  const aktifTahun = Number(peng.tahun_aktif) || new Date().getFullYear();
+  const pilihanTahun = [...new Set([...(d.tahunList || []), aktifTahun - 1, aktifTahun, aktifTahun + 1, aktifTahun + 2])].sort((x, y) => y - x);
   const bts = batasKomponen();
   const pagu = ['BOSP Reguler', 'BOSP Kinerja'];
   const jumlahRef = j => d.referensi.filter(r => String(r.jenis).toLowerCase() === j).length;
   return `
   ${viewHead('Pengaturan Sistem &amp; Hak Akses', 'Kelola akun pengguna sekolah, kode referensi ARKAS, dan batas persentase komponen BOSP.')}
+
+  <section class="card mb-16">
+    <div class="card-body" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <div><div class="section-title" style="font-size:18px;line-height:26px">Tahun Anggaran Berjalan</div>
+        <div class="section-sub">Tahun berjalan dipilih otomatis saat aplikasi dibuka dan ditandai "(Berjalan)" di daftar tahun. Saat ini: <strong>${aktifTahun}</strong></div></div>
+      <div class="btn-row">
+        <select class="select select-sm" id="tahunBerjalan" ${dis}>${pilihanTahun.map(t => `<option value="${t}" ${t === aktifTahun ? 'selected' : ''}>Tahun ${t}</option>`).join('')}</select>
+        <button class="btn btn-primary btn-sm" data-act="tetapkan-tahun" ${dis}><span class="material-symbols-outlined">event_available</span>Tetapkan</button>
+      </div>
+    </div>
+  </section>
 
   <section class="card">
     <div class="card-head"><div><div class="section-title" style="font-size:18px;line-height:26px">Manajemen Pengguna</div>
@@ -1110,7 +1145,13 @@ function renderPengaturan() {
         ${bisaKelola ? `<div class="btn-row mt-24" style="justify-content:flex-end"><button class="btn btn-primary" type="submit"><span class="material-symbols-outlined">save</span>Simpan Pengaturan</button></div>` : ''}
       </form>
     </section>
-  </div>`;
+  </div>
+  ${bisaKelola ? `<section class="card mt-24" style="border-color:#F3B6B6">
+    <div class="card-body" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+      <div><strong style="color:var(--danger)">Hapus Semua Data</strong>
+        <div class="muted-text">Mengosongkan seluruh data perencanaan, anggaran, realisasi, dan referensi. Akun pengguna, profil sekolah, dan pengaturan tetap dipertahankan. Cadangan spreadsheet dibuat otomatis sebelum penghapusan.</div></div>
+      <button class="btn btn-danger" data-act="hapus-semua"><span class="material-symbols-outlined">delete_forever</span>Hapus Semua Data</button>
+    </div></section>` : ''}`;
 }
 
 // ============================================================
@@ -1954,6 +1995,30 @@ const ACT = {
   },
   'impor-reset': () => { S.impor = null; rerender(); },
   'set-mode': (el) => { S.filter.analisisMode = el.dataset.val; rerender(); },
+  'hapus-semua': () => bukaHapusSemua(),
+  'konfirm-hapus-semua': async () => {
+    const btn = $('#btnHapusSemua');
+    const konf = $('#hapusKonfirm').value.trim();
+    btn.disabled = true;
+    try {
+      const r = await api('hapus_semua', { konfirmasi: konf });
+      tutupModal();
+      S.cache = {}; S.selRapor = null; S.selDok = null; S.impor = null;
+      await muatData(null);
+      notif(r.message);
+      go('dashboard');
+    } catch (e) { notif(e.message, 'error'); btn.disabled = false; }
+  },
+  'tetapkan-tahun': async () => {
+    const t = Number($('#tahunBerjalan').value);
+    if (!t) return;
+    const r = await api('pengaturan_simpan', { items: [{ kunci: 'tahun_aktif', nilai: t }] });
+    S.data.pengaturan = r.pengaturan;
+    await muatData(t);
+    S.selRapor = null; S.selDok = null;
+    notif('Tahun anggaran berjalan: ' + t + '.');
+    rerender();
+  },
   'unduh-rkt': async () => { try { await unduhTabel('RKT Draf ' + (S.filter.analisisMode === 'tanpa' ? 'Tanpa Anggaran' : 'Dengan Anggaran') + ' TA ' + S.tahun, rowsRktExport(S.filter.analisisMode || 'dengan'), 'xlsx'); } catch (e) { notif(e.message, 'error'); } },
   'unduh-so': async () => { try { await unduhTabel('Stok Opname BHP TA ' + S.tahun, rowsStokOpname(), 'xlsx'); } catch (e) { notif(e.message, 'error'); } },
   'cetak-ringkasan': () => cetakRingkasan(),
