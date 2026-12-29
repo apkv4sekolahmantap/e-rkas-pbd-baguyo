@@ -47,6 +47,7 @@ const NAV = [
   { id: 'profil', label: 'Profil Sekolah', icon: 'school', peran: 'semua' },
   { id: 'impor', label: 'Impor Rapor', icon: 'upload_file', peran: 'semua' },
   { id: 'identifikasi', label: 'Identifikasi-Refleksi-Benahi', icon: 'fact_check', peran: 'semua' },
+  { id: 'analisis', label: 'Analisis & RKT Draf', icon: 'insights', peran: 'semua' },
   { id: 'rkjm', label: 'RKJM', icon: 'calendar_month', peran: 'semua' },
   { id: 'rkt', label: 'RKT/RKS', icon: 'event_note', peran: 'semua' },
   { id: 'rkas', label: 'RKAS', icon: 'account_balance_wallet', peran: 'semua' },
@@ -1019,6 +1020,11 @@ function renderDokumen() {
     </div>
   </div></section>
 
+  <section class="card mt-24"><div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><strong>Ringkasan Eksekutif RKAS &amp; PBD</strong><div class="muted-text">Lampiran rapat dinas bersama Komite Sekolah. Cetak atau simpan sebagai PDF.</div></div>
+    <button class="btn btn-primary" data-act="cetak-ringkasan"><span class="material-symbols-outlined">picture_as_pdf</span>Cetak Ringkasan (PDF)</button>
+  </div></section>
+
   <div class="grid-2 mt-24">
     ${kartu.length ? kartu.map(k => `
       <article class="card card-hover doc-card">
@@ -1107,9 +1113,326 @@ function renderPengaturan() {
   </div>`;
 }
 
+// ============================================================
+// ANALISIS CAPAIAN, DRAF RKT, STOK OPNAME, RINGKASAN EKSEKUTIF
+// Sumber: capaian Rapor yang diimpor, rekomendasi Kemendikdasmen,
+// dan rincian RKAS. Teks rekomendasi di bawah adalah panduan awal
+// yang dapat disesuaikan sekolah.
+// ============================================================
+const INDIKATOR_PRIO = ['A.1', 'A.2', 'A.3', 'D.1', 'D.4', 'D.8'];
+
+const PRIO_TPL = {
+  'A.1': {
+    tema: 'Kemampuan Literasi', pj: 'Wakil Kepala Sekolah Kurikulum', semester: 'Semester 1 (Januari s.d. Juni)',
+    akar: 'Pembelajaran membaca belum banyak memakai teks bermakna (sastra dan informasi) dan belum dikaitkan lintas mata pelajaran. Guru memerlukan contoh praktik yang terstruktur.',
+    benahi: 'Pembelajaran literasi berbasis teks bermakna dan lintas mata pelajaran',
+    aksi: { Merah: 'Program darurat pendampingan literasi untuk kelas dengan capaian terendah, didampingi kepala sekolah dan pengawas.', Kuning: 'Program penguatan praktik literasi terstruktur di seluruh kelas dengan supervisi berkala.', Hijau: 'Pertahankan praktik literasi terbaik dan perluas ke mata pelajaran lain.' },
+    langkah: { Merah: 'Jadwal membaca 15 menit setiap hari • Pendampingan guru kelas rendah 2 kali per minggu • Pantau hasil membaca setiap bulan', Kuning: 'Lokakarya teks bermakna sekali per semester • Supervisi teman sejawat dua kali per semester • Rekap hasil asesmen formatif', Hijau: 'Dokumentasikan praktik baik • Berbagi praktik antar guru • Lomba literasi internal setiap tahun' },
+    tanpa: { kegiatan: 'Supervisi kelas dan refleksi bersama teman sejawat', bentuk: 'Kunjungan kelas bergantian antar guru dengan lembar refleksi', sasaran: 'Seluruh guru kelas', indikator: 'Minimal dua kunjungan kelas per guru per semester' },
+    dengan: { kegiatan: 'Lokakarya literasi lintas mata pelajaran bagi seluruh guru', bentuk: 'Lokakarya internal satu hari dengan narasumber', sasaran: 'Seluruh guru dan kepala sekolah', indikator: 'Seluruh guru menyusun satu rancangan pembelajaran berbasis teks' }
+  },
+  'A.2': {
+    tema: 'Kemampuan Numerasi', pj: 'Wakil Kepala Sekolah Kurikulum', semester: 'Semester 2 (Juli s.d. Desember)',
+    akar: 'Penalaran dan penerapan konsep matematika dalam konteks nyata masih lemah. Pembelajaran cenderung berfokus pada prosedur hitung.',
+    benahi: 'Pembelajaran numerasi kontekstual dan berbasis masalah sehari-hari',
+    aksi: { Merah: 'Program darurat numerasi kontekstual untuk kelas dengan capaian terendah, dengan pendampingan langsung.', Kuning: 'Penguatan pembelajaran numerasi berbasis masalah nyata di seluruh kelas.', Hijau: 'Pertahankan praktik numerasi dan kembangkan proyek numerasi lintas mapel.' },
+    langkah: { Merah: 'Soal cerita dari kehidupan sehari-hari tiap minggu • Alat peraga dari bahan bekas • Pendampingan kelas awal 2 kali per minggu', Kuning: 'Lesson study internal sekali per semester • Bank soal kontekstual bersama • Refleksi hasil asesmen formatif', Hijau: 'Proyek numerasi kelas (belanja, pengukuran, jadwal) • Dokumentasi praktik baik • Berbagi praktik antar guru' },
+    tanpa: { kegiatan: 'Penyusunan bank soal numerasi kontekstual oleh tim guru', bentuk: 'Kerja kelompok guru menyusun soal dari situasi sekitar sekolah', sasaran: 'Guru kelas dan guru mata pelajaran matematika', indikator: 'Tersedia minimal 30 soal numerasi kontekstual' },
+    dengan: { kegiatan: 'Pengadaan alat peraga numerasi dan lokakarya pembelajaran kontekstual', bentuk: 'Pembelian alat peraga dan lokakarya internal satu hari', sasaran: 'Seluruh guru kelas awal dan kelas tinggi', indikator: 'Alat peraga digunakan minimal sekali seminggu di setiap kelas' }
+  },
+  'A.3': {
+    tema: 'Karakter', pj: 'Wakil Kepala Sekolah Kesiswaan', semester: 'Semester 1 (Januari s.d. Juni)',
+    akar: 'Kebiasaan positif dan budaya Profil Pelajar Pancasila belum terbentuk konsisten di seluruh kelas.',
+    benahi: 'Penguatan Profil Pelajar Pancasila melalui kebiasaan rutin dan pembiasaan',
+    aksi: { Merah: 'Program darurat pembiasaan karakter harian dengan pengawasan kepala sekolah.', Kuning: 'Program pembiasaan karakter terjadwal dan terintegrasi dalam pembelajaran.', Hijau: 'Pertahankan pembiasaan dan kembangkan proyek karakter berbasis kelas.' },
+    langkah: { Merah: 'Pembiasaan pagi setiap hari (doa, salam, literasi) • Jurnal karakter kelas • Pemantauan mingguan oleh wali kelas', Kuning: 'Jadwal pembiasaan tetap • Integrasi nilai karakter ke rencana pembelajaran • Evaluasi bulanan', Hijau: 'Proyek kebiasaan baik antar kelas • Penghargaan siswa berkarakter • Berbagi cerita praktik baik' },
+    tanpa: { kegiatan: 'Pembiasaan rutin pagi dan jurnal karakter kelas', bentuk: 'Kegiatan pembiasaan harian yang dipandu wali kelas', sasaran: 'Seluruh siswa dan wali kelas', indikator: 'Jurnal karakter terisi setiap minggu di setiap kelas' },
+    dengan: { kegiatan: 'Kegiatan P5 dan kokurikuler karakter dengan bahan kegiatan', bentuk: 'Kegiatan proyek karakter bersama, dengan fasilitator dari luar sekolah bila diperlukan', sasaran: 'Seluruh siswa', indikator: 'Setiap kelas menyelesaikan satu proyek karakter per semester' }
+  },
+  'D.1': {
+    tema: 'Kualitas Pembelajaran', pj: 'Wakil Kepala Sekolah Kurikulum', semester: 'Semester 1 (Januari s.d. Juni)',
+    akar: 'Kualitas interaksi pembelajaran dan asesmen formatif belum merata. Perencanaan pembelajaran belum berdiferensiasi sesuai kebutuhan siswa.',
+    benahi: 'Perbaikan kualitas pembelajaran melalui refleksi dan pembelajaran berdiferensiasi',
+    aksi: { Merah: 'Program darurat pendampingan pembelajaran berdiferensiasi untuk guru dengan capaian terendah.', Kuning: 'Penguatan refleksi pembelajaran dan asesmen formatif di seluruh kelas.', Hijau: 'Pertahankan refleksi pembelajaran dan kembangkan praktik berbagi antar guru.' },
+    langkah: { Merah: 'Pendampingan kelas oleh kepala sekolah 2 kali per bulan • Rencana pembelajaran berdiferensiasi • Umpan balik tertulis tiap bulan', Kuning: 'Refleksi mingguan guru • Lesson study internal sekali per semester • Asesmen formatif rutin', Hijau: 'Komunitas belajar guru • Dokumentasi praktik baik • Berbagi praktik lintas kelas' },
+    tanpa: { kegiatan: 'Refleksi pembelajaran mingguan dan lesson study internal', bentuk: 'Pertemuan mingguan guru untuk membahas satu pembelajaran', sasaran: 'Seluruh guru', indikator: 'Setiap guru melakukan refleksi tertulis setiap minggu' },
+    dengan: { kegiatan: 'Pelatihan pembelajaran berdiferensiasi (IHT) bagi guru', bentuk: 'Pelatihan internal dengan narasumber dan modul cetak', sasaran: 'Seluruh guru', indikator: 'Setiap guru memakai minimal dua strategi berdiferensiasi' }
+  },
+  'D.4': {
+    tema: 'Iklim Keamanan Satuan Pendidikan', pj: 'Wakil Kepala Sekolah Kesiswaan', semester: 'Semester 1 (Januari s.d. Juni)',
+    akar: 'Rasa aman siswa belum terjamin: pengawasan saat istirahat dan mekanisme pelaporan perundungan belum berjalan optimal.',
+    benahi: 'Penguatan mekanisme pencegahan dan penanganan perundungan serta pengawasan lingkungan',
+    aksi: { Merah: 'Program darurat pengawasan dan penanganan perundungan dengan keterlibatan kepala sekolah dan komite.', Kuning: 'Penguatan jadwal pengawasan dan sistem pelaporan yang jelas bagi siswa.', Hijau: 'Pertahankan sistem keamanan dan libatkan orang tua dalam pengawasan.' },
+    langkah: { Merah: 'Jadwal piket pengawasan istirahat • Kotak aduan dan prosedur pelaporan • Pertemuan wali murid tiap bulan', Kuning: 'Sosialisasi aturan sekolah tiap semester • Evaluasi insiden bulanan • Pelatihan guru piket', Hijau: 'Duta anti-perundungan siswa • Survei rasa aman berkala • Berbagi praktik dengan sekolah lain' },
+    tanpa: { kegiatan: 'Penyusunan jadwal piket pengawasan dan kotak aduan internal', bentuk: 'Penetapan jadwal dan prosedur pelaporan oleh tim internal', sasaran: 'Seluruh siswa dan guru piket', indikator: 'Jadwal piket berjalan dan kotak aduan dibuka setiap minggu' },
+    dengan: { kegiatan: 'Sosialisasi anti-perundungan bagi siswa dan orang tua', bentuk: 'Penyuluhan dengan narasumber dan alat sosialisasi', sasaran: 'Seluruh siswa dan orang tua', indikator: 'Seluruh siswa dan 80 persen orang tua mengikuti sosialisasi' }
+  },
+  'D.8': {
+    tema: 'Iklim Kebhinekaan', pj: 'Wakil Kepala Sekolah Kesiswaan', semester: 'Semester 2 (Juli s.d. Desember)',
+    akar: 'Pemahaman dan praktik toleransi serta kebhinekaan antarsiswa belum diintegrasikan dalam kegiatan belajar dan budaya sekolah.',
+    benahi: 'Integrasi nilai kebhinekaan dalam kegiatan belajar dan budaya sekolah',
+    aksi: { Merah: 'Program darurat penguatan nilai kebhinekaan melalui kegiatan kelas bersama.', Kuning: 'Integrasi nilai kebhinekaan dalam pembelajaran dan kegiatan sekolah.', Hijau: 'Pertahankan budaya kebhinekaan dan kembangkan kegiatan lintas budaya.' },
+    langkah: { Merah: 'Kelompok belajar lintas kelas • Cerita nilai kebhinekaan di upacara • Pemantauan interaksi siswa', Kuning: 'Proyek kelas kolaboratif • Peringatan hari budaya • Evaluasi semester', Hijau: 'Festival budaya sekolah • Duta kebhinekaan • Dokumentasi praktik baik' },
+    tanpa: { kegiatan: 'Kegiatan kelompok lintas kelas dan kelas kolaboratif', bentuk: 'Kelompok kerja siswa lintas kelas dalam tugas sekolah', sasaran: 'Seluruh siswa', indikator: 'Setiap kelas melaksanakan satu kegiatan kolaboratif per bulan' },
+    dengan: { kegiatan: 'Kegiatan budaya dan kebhinekaan bersama', bentuk: 'Kegiatan budaya sekolah dengan bahan kegiatan dan narasumber', sasaran: 'Seluruh siswa dan orang tua', indikator: 'Satu kegiatan budaya bersama dilaksanakan per semester' }
+  }
+};
+
+function statusIndikator(kode) {
+  const r = (S.data.rapor || []).find(x => x.kode_indikator === kode) || null;
+  if (!r) return { skor: null, capaian: '', status: '' };
+  const map = { Kurang: 'Merah', Sedang: 'Kuning', Baik: 'Hijau' };
+  return { skor: r.skor, capaian: r.capaian, status: map[r.capaian] || '' };
+}
+
+function analisisPrioritas() {
+  return INDIKATOR_PRIO.map(kode => {
+    const t = PRIO_TPL[kode];
+    const st = statusIndikator(kode);
+    const rek = (S.data.rekomendasi || []).filter(x => x.kode_indikator === kode)
+      .sort((a, b) => (a.jenis === 'Prioritas' ? 0 : 1) - (b.jenis === 'Prioritas' ? 0 : 1));
+    const warna = st.status;
+    return {
+      kode, t, st,
+      akar: t.akar,
+      aksi: warna ? t.aksi[warna] : 'Isi capaian Rapor untuk indikator ini terlebih dahulu.',
+      langkah: warna ? t.langkah[warna] : '-',
+      rekomendasi: rek[0] ? rek[0].sub_nama : ''
+    };
+  });
+}
+
+function penjelasanKegiatan(t, mode, pj, waktu) {
+  const k = mode === 'dengan' ? t.dengan : t.tanpa;
+  const rincian = mode === 'dengan'
+    ? 'Rincian biaya dikelola bendahara melalui RKAS: honor narasumber, konsumsi peserta, alat peraga, dan bahan cetak.'
+    : 'Tanpa biaya. Memanfaatkan sumber daya internal sekolah (guru, ruang kelas, dan bahan yang sudah tersedia).';
+  return `Bentuk: ${k.bentuk}. Sasaran: ${k.sasaran}. Pelaksana: ${pj}. Waktu: ${waktu}. Indikator keberhasilan: ${k.indikator}. ${rincian}`;
+}
+
+function rktDraf() {
+  const out = [];
+  analisisPrioritas().forEach(a => {
+    const t = a.t;
+    const skor = a.st.skor != null
+      ? `Skor ${Number(a.st.skor).toLocaleString('id-ID', { maximumFractionDigits: 2 })} (${a.st.status})`
+      : 'Skor belum tersedia';
+    const refleksi = `${t.akar} ${skor}.`;
+    const benahi = t.benahi + (a.rekomendasi ? `. Rujukan rekomendasi: ${a.rekomendasi}` : '');
+    [['dengan', 'Ya', 'BOSP Kinerja'], ['tanpa', 'Tidak', 'Internal sekolah']].forEach(([mode, biaya, sumber]) => {
+      const k = mode === 'dengan' ? t.dengan : t.tanpa;
+      out.push({
+        kode: a.kode, mode, biaya, sumber,
+        identifikasi: `${a.kode} ${t.tema}`,
+        refleksi, benahi,
+        kegiatan: k.kegiatan,
+        penjelasan: penjelasanKegiatan(t, mode, t.pj, t.semester),
+        pj: t.pj, waktu: t.semester
+      });
+    });
+  });
+  return out;
+}
+
+function listRkt(mode) {
+  return rktDraf().filter(r => mode === 'tanpa' ? r.biaya === 'Tidak' : true);
+}
+
+function rowsRktExport(mode) {
+  const judul = [`RENCANA KERJA TAHUNAN (RKT) ${mode === 'tanpa' ? 'TANPA ANGGARAN' : 'DENGAN ANGGARAN'}`, `${(S.data.profil || {}).nama || ''} • Tahun Anggaran ${S.tahun}`, ''];
+  const head = ['No', 'Identifikasi Masalah (Nama Indikator Prioritas)', 'Refleksi Akar Masalah', 'Benahi (Program Tindak Lanjut)', 'Kegiatan Konkret', 'Penjelasan Kegiatan', 'Apakah Kegiatan Membutuhkan Biaya? (Ya/Tidak)'];
+  const isi = listRkt(mode).map((r, i) => [i + 1, r.identifikasi, r.refleksi, r.benahi, r.kegiatan, r.penjelasan, r.biaya]);
+  return [judul, head].concat(isi);
+}
+
+const BHP_YA = ['atk', 'alat tulis', 'kertas', 'pensil', 'pulpen', 'spidol', 'tinta', 'toner', 'bahan cetak', 'fotokopi', 'sabun', 'pembersih', 'kebersihan', 'masker', 'obat', 'p3k', 'bahan praktik', 'bahan pembelajaran', 'lem', 'gunting', 'penghapus', 'kapur', 'karton', 'buku tulis', 'map', 'amplop', 'tisu', 'disinfektan'];
+const BHP_TIDAK = ['honor', 'jasa', 'laptop', 'komputer', 'meja', 'kursi', 'lemari', 'printer', 'proyektor', 'aset', 'rehabilitasi', 'pembangunan', 'sewa'];
+function isBhp(r) {
+  const t = String(r.uraian || '').toLowerCase().trim();
+  // Uraian barang itu singkat; kalimat panjang adalah uraian kegiatan, bukan barang
+  if (!t || t.length > 60) return false;
+  if (BHP_TIDAK.some(k => new RegExp('(^|[^a-z])' + k + '([^a-z]|$)').test(t))) return false;
+  return BHP_YA.some(k => new RegExp('(^|[^a-z])' + k + '([^a-z]|$)').test(t));
+}
+
+function rowsStokOpname() {
+  const head = ['No', 'Kode Rekening / Jenis Barang', 'Nama Spesifik Barang', 'Satuan', 'Anggaran (Rp)', 'Volume Total', 'Bulan', 'Saldo Awal', 'Barang Masuk / Belanja', 'Pemakaian (Proyeksi)', 'Saldo Akhir'];
+  const rows = [];
+  S.data.rkas.filter(isBhp).forEach((r, i) => {
+    const vol = Number(r.volume) || 0, total = Number(r.jumlah) || 0;
+    const bulanBeli = Math.max(0, BULAN_PANJANG.indexOf(r.bulan));
+    const pakai = Math.round((vol / 12) * 100) / 100;
+    let saldo = 0;
+    for (let m = 0; m < 12; m++) {
+      const masuk = m === bulanBeli ? vol : 0;
+      const awal = saldo;
+      const pakaiBln = Math.min(pakai, awal + masuk);
+      saldo = Math.round((awal + masuk - pakaiBln) * 100) / 100;
+      rows.push([i + 1, r.kode_rekening, r.uraian, r.satuan, total, vol, BULAN_PANJANG[m], awal, masuk, pakaiBln, saldo]);
+    }
+  });
+  const judul = [`STOK OPNAME BARANG HABIS PAKAI — TAHUN ANGGARAN ${S.tahun}`, `${(S.data.profil || {}).nama || ''}`, ''];
+  return [judul, head].concat(rows);
+}
+
+async function unduhTabel(nama, rows, format) {
+  const r = await api('ekspor_tabel', { nama: nama, rows: rows, format: format || 'xlsx' });
+  unduhBase64(r.nama, r.mime, r.base64);
+  notif('Berkas siap diunduh.');
+}
+
+function renderAnalisis() {
+  const t = S.tahun;
+  const mode = S.filter.analisisMode || 'dengan';
+  const pagu = paguSumber('BOSP Kinerja');
+  const ana = analisisPrioritas();
+  const rkt = listRkt(mode);
+  const bhp = S.data.rkas.filter(isBhp);
+  const chip = s => s === 'Merah' ? '<span class="chip chip-kurang">Merah (Rendah)</span>'
+    : s === 'Kuning' ? '<span class="chip chip-sedang">Kuning (Sedang)</span>'
+    : s === 'Hijau' ? '<span class="chip chip-baik">Hijau (Baik)</span>'
+    : '<span class="pill pill-muted">Belum ada data</span>';
+  return `
+  ${viewHead(`Analisis Capaian &amp; RKT Draf TA ${t}`,
+    'Analisis enam indikator prioritas, draf RKT dengan dan tanpa anggaran, dan rencana stok opname barang habis pakai.',
+    `<button class="btn btn-outline" data-act="cetak-ringkasan"><span class="material-symbols-outlined">picture_as_pdf</span>Ringkasan Eksekutif (PDF)</button>
+     <button class="btn btn-primary" data-act="unduh-rkt"><span class="material-symbols-outlined">table_view</span>Unduh RKT Draf (Excel)</button>`)}
+
+  <section class="card">
+    <div class="card-head"><div><div class="section-title" style="font-size:18px;line-height:26px">1. Analisis Capaian Indikator Prioritas</div>
+      <div class="section-sub">Warna capaian Rapor menentukan rekomendasi: Merah untuk langkah darurat, Kuning untuk langkah strategis dan taktis, Hijau untuk mempertahankan dan berinovasi.</div></div></div>
+    <div class="card-body" style="padding-top:12px"><div class="table-wrap"><table class="table" style="min-width:1000px">
+      <thead><tr><th>Indikator &amp; Status Saat Ini</th><th>Analisis Akar Masalah Singkat</th><th>Rencana Aksi / Program Kerja (Benahi)</th><th>Langkah Implementasi Realistis</th></tr></thead>
+      <tbody>${ana.map(a => `<tr>
+        <td><strong>${esc(a.kode)} ${esc(a.t.tema)}</strong><div style="margin-top:6px">${chip(a.st.status)}</div>
+          ${a.st.skor != null ? `<div class="muted-text" style="margin-top:4px">Skor ${Number(a.st.skor).toLocaleString('id-ID', { maximumFractionDigits: 2 })}</div>` : ''}</td>
+        <td>${esc(a.akar)}</td><td>${esc(a.aksi)}</td><td>${esc(a.langkah)}</td></tr>`).join('')}</tbody></table></div></div>
+  </section>
+
+  <section class="card mt-24">
+    <div class="card-head"><div><div class="section-title" style="font-size:18px;line-height:26px">2. Draf RKT (Format Resmi)</div>
+      <div class="section-sub">Pagu BOSP Kinerja: <strong>${rp(pagu)}</strong>. ${rkt.length} baris draf. Kolom "Membutuhkan Biaya" langsung dapat disinkronkan ke Lembar Kerja ARKAS.</div></div>
+      <div class="btn-row">
+        <button class="chip-filter ${mode === 'dengan' ? 'on' : ''}" data-act="set-mode" data-val="dengan">Dengan Anggaran</button>
+        <button class="chip-filter ${mode === 'tanpa' ? 'on' : ''}" data-act="set-mode" data-val="tanpa">Tanpa Anggaran</button>
+        <button class="btn btn-ghost btn-sm" data-act="simpan-rkt-draf"><span class="material-symbols-outlined">save</span>Simpan ke Program Benahi</button>
+      </div></div>
+    <div class="card-body"><div class="table-wrap"><table class="table" style="min-width:1300px">
+      <thead><tr><th>No</th><th>Identifikasi Masalah</th><th>Refleksi Akar Masalah</th><th>Benahi (Program Tindak Lanjut)</th><th>Kegiatan Konkret</th><th>Penjelasan Kegiatan</th><th>Membutuhkan Biaya?</th></tr></thead>
+      <tbody>${rkt.map((r, i) => `<tr>
+        <td>${i + 1}</td><td>${esc(r.identifikasi)}</td><td style="min-width:260px">${esc(r.refleksi)}</td><td style="min-width:240px">${esc(r.benahi)}</td>
+        <td style="min-width:200px">${esc(r.kegiatan)}</td><td style="min-width:360px">${esc(r.penjelasan)}</td>
+        <td>${r.biaya === 'Ya' ? '<span class="pill pill-diajukan">Ya</span>' : '<span class="pill pill-ok">Tidak</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+  </section>
+
+  <section class="card mt-24">
+    <div class="card-head"><div><div class="section-title" style="font-size:18px;line-height:26px">3. Stok Opname Barang Habis Pakai</div>
+      <div class="section-sub">${bhp.length} pos barang habis pakai dari RKAS (ATK, bahan cetak, kebersihan, bahan praktik, UKS). Belanja modal dan jasa/honor diabaikan.</div></div>
+      <button class="btn btn-outline" data-act="unduh-so"><span class="material-symbols-outlined">table_view</span>Unduh Stok Opname (Excel)</button></div>
+    <div class="card-body">${bhp.length ? `<div class="table-wrap"><table class="table" style="min-width:760px">
+      <thead><tr><th>No</th><th>Kode Rekening</th><th>Nama Barang</th><th>Satuan</th><th class="num">Anggaran</th><th class="num">Volume</th><th>Bulan Beli</th></tr></thead>
+      <tbody>${bhp.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.kode_rekening)}</td><td>${esc(r.uraian)}</td><td>${esc(r.satuan)}</td>
+        <td class="num">${rp(r.jumlah)}</td><td class="num">${Number(r.volume).toLocaleString('id-ID')}</td><td>${esc(r.bulan || 'Jan')}</td></tr>`).join('')}</tbody></table></div>`
+      : kosong('Belum ada pos barang habis pakai. Impor RKAS terlebih dahulu.')}</div>
+  </section>`;
+}
+
+function cetakRingkasan() {
+  const d = S.data, t = S.tahun, profil = d.profil || {};
+  const ana = analisisPrioritas();
+  const totalRkas = d.rkas.reduce((a, r) => a + Number(r.jumlah || 0), 0);
+  const paguK = paguSumber('BOSP Kinerja'), paguR = paguSumber('BOSP Reguler');
+  const pagu = paguK || paguR;
+  const rkt = rktDraf();
+  const dengan = rkt.filter(r => r.biaya === 'Ya').length, tanpa = rkt.filter(r => r.biaya === 'Tidak').length;
+  const bhp = d.rkas.filter(isBhp), totalBhp = bhp.reduce((a, r) => a + Number(r.jumlah || 0), 0);
+  const chipTeks = s => s === 'Merah' ? 'Merah (Rendah)' : s === 'Kuning' ? 'Kuning (Sedang)' : s === 'Hijau' ? 'Hijau (Baik)' : 'Belum ada data';
+  const w = window.open('', '_blank');
+  if (!w) return notif('Izinkan jendela pop-up untuk mencetak ringkasan.', 'error');
+  w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Ringkasan Eksekutif RKAS & PBD ${t}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #2B1219; font-size: 11pt; line-height: 1.45; }
+  h1 { font-size: 16pt; margin: 0 0 4px; color: #4A1224; }
+  h2 { font-size: 12pt; margin: 18px 0 6px; color: #6D1F37; border-bottom: 1px solid #E8D3D9; padding-bottom: 3px; }
+  .kop { text-align: center; border-bottom: 3px solid #6D1F37; padding-bottom: 8px; margin-bottom: 12px; }
+  .kop .sub { color: #544245; font-size: 10pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 4px; }
+  th, td { border: 1px solid #E8D3D9; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #FBF3F5; color: #4A1224; }
+  .num { text-align: right; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+  .kv { display: flex; justify-content: space-between; border-bottom: 1px dotted #E8D3D9; padding: 2px 0; }
+  .ttd { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; text-align: center; }
+  .ttd div { height: 70px; }
+  .catatan { font-size: 9.5pt; color: #544245; margin-top: 6px; }
+  .no-print { margin: 12px 0; }
+  @media print { .no-print { display: none; } }
+</style></head><body>
+<div class="no-print"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button></div>
+<div class="kop">
+  <h1>RINGKASAN EKSEKUTIF RKAS &amp; PBD TAHUN ANGGARAN ${t}</h1>
+  <div class="sub">${esc(profil.nama || '')} • NPSN ${esc(profil.npsn || '-')}</div>
+  <div class="sub">Lampiran rapat dinas bersama Komite Sekolah</div>
+</div>
+
+<h2>A. Kondisi Capaian Rapor Pendidikan (Indikator Prioritas)</h2>
+<table><thead><tr><th>Indikator</th><th class="num">Skor</th><th>Status</th><th>Fokus Benahi</th></tr></thead><tbody>
+${ana.map(a => `<tr><td>${esc(a.kode)} ${esc(a.t.tema)}</td><td class="num">${a.st.skor != null ? Number(a.st.skor).toLocaleString('id-ID', { maximumFractionDigits: 2 }) : '-'}</td><td>${esc(chipTeks(a.st.status))}</td><td>${esc(a.t.benahi)}</td></tr>`).join('')}
+</tbody></table>
+
+<h2>B. Ringkasan Keuangan</h2>
+<div class="grid">
+  <div class="kv"><span>Pagu BOSP Kinerja ${t}</span><strong>${rp(paguK)}</strong></div>
+  <div class="kv"><span>Pagu BOSP Reguler ${t}</span><strong>${rp(paguR)}</strong></div>
+  <div class="kv"><span>Total rencana RKAS</span><strong>${rp(totalRkas)}</strong></div>
+  <div class="kv"><span>Sisa pagu (acuan BOSP Kinerja)</span><strong>${rp(pagu - totalRkas)}</strong></div>
+</div>
+
+<h2>C. Rencana Program Benahi (Draf RKT)</h2>
+<div class="grid">
+  <div class="kv"><span>Kegiatan dengan anggaran</span><strong>${dengan} kegiatan</strong></div>
+  <div class="kv"><span>Kegiatan tanpa anggaran (optimasi internal)</span><strong>${tanpa} kegiatan</strong></div>
+</div>
+<table style="margin-top:8px"><thead><tr><th>Indikator</th><th>Kegiatan dengan anggaran</th><th>Kegiatan tanpa anggaran</th></tr></thead><tbody>
+${ana.map(a => `<tr><td>${esc(a.kode)} ${esc(a.t.tema)}</td><td>${esc(a.t.dengan.kegiatan)}</td><td>${esc(a.t.tanpa.kegiatan)}</td></tr>`).join('')}
+</tbody></table>
+
+<h2>D. Stok Opname Barang Habis Pakai</h2>
+<div class="grid">
+  <div class="kv"><span>Jumlah pos barang habis pakai</span><strong>${bhp.length} pos</strong></div>
+  <div class="kv"><span>Total anggaran barang habis pakai</span><strong>${rp(totalBhp)}</strong></div>
+</div>
+
+<h2>E. Catatan Pembahasan dengan Komite Sekolah</h2>
+<div class="catatan">Catatan dan usulan komite: ..........................................................................................................................................................</div>
+
+<div class="ttd">
+  <div>Mengetahui,<br>Ketua Komite Sekolah<br><br><br><br>(..............................................)</div>
+  <div>Pekanbaru, ..............................<br>Kepala Sekolah<br><br><br><br>${esc(profil.kepala_sekolah || '(..............................................)')}<br>${profil.nip_kepala ? 'NIP. ' + esc(profil.nip_kepala) : ''}</div>
+</div>
+</body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(() => w.print(), 400);
+}
+
+async function simpanRktDraf() {
+  const list = listRkt(S.filter.analisisMode || 'dengan');
+  for (const r of list) {
+    await simpanData('RKT', {
+      indikator: r.kode, program: r.benahi, kegiatan: r.kegiatan, penjelasan: r.penjelasan,
+      pj: r.pj, jadwal: r.waktu, sumber_daya: r.sumber, biaya: r.biaya, target: ''
+    });
+  }
+  segarkanDiam();
+  return list.length;
+}
+
+
 const VIEWS = {
   dashboard: renderDashboard, profil: renderProfil, impor: renderImpor,
-  identifikasi: renderIdentifikasi, rkjm: renderRkjm, rkt: renderRkt, rkas: renderRkas,
+  identifikasi: renderIdentifikasi, analisis: renderAnalisis, rkjm: renderRkjm, rkt: renderRkt, rkas: renderRkas,
   persetujuan: renderPersetujuan, realisasi: renderRealisasi, dokumen: renderDokumen, pengaturan: renderPengaturan
 };
 
@@ -1141,6 +1464,8 @@ const FORM = {
       { k: 'pj', l: 'Koordinator Pelaksana', t: 'text', req: true },
       { k: 'jadwal', l: 'Waktu (mulai – selesai)', t: 'text', req: true, ph: 'Contoh: Jan – Mar 2026' },
       { k: 'sumber_daya', l: 'Sumber Daya', t: 'textarea', full: true },
+      { k: 'penjelasan', l: 'Penjelasan Kegiatan', t: 'textarea', full: true },
+      { k: 'biaya', l: 'Membutuhkan Biaya?', t: 'radio', opts: [['Ya', 'Ya'], ['Tidak', 'Tidak']] },
       { k: 'id_refleksi', l: 'Akar Masalah (opsional)', t: 'select', opts: refleksiOpts(), full: true },
       { k: 'id_rkjm', l: 'Sasaran RKJM (opsional)', t: 'select', opts: rkjmOpts(), full: true }
     ]
@@ -1628,6 +1953,20 @@ const ACT = {
     catch (e) { notif(e.message, 'error'); if (btn) btn.disabled = false; }
   },
   'impor-reset': () => { S.impor = null; rerender(); },
+  'set-mode': (el) => { S.filter.analisisMode = el.dataset.val; rerender(); },
+  'unduh-rkt': async () => { try { await unduhTabel('RKT Draf ' + (S.filter.analisisMode === 'tanpa' ? 'Tanpa Anggaran' : 'Dengan Anggaran') + ' TA ' + S.tahun, rowsRktExport(S.filter.analisisMode || 'dengan'), 'xlsx'); } catch (e) { notif(e.message, 'error'); } },
+  'unduh-so': async () => { try { await unduhTabel('Stok Opname BHP TA ' + S.tahun, rowsStokOpname(), 'xlsx'); } catch (e) { notif(e.message, 'error'); } },
+  'cetak-ringkasan': () => cetakRingkasan(),
+  'simpan-rkt-draf': () => {
+    const mode = S.filter.analisisMode || 'dengan';
+    const n = listRkt(mode).length;
+    konfirmasi({
+      judul: `Simpan ${n} draf kegiatan ke Program Benahi?`,
+      pesan: 'Baris akan ditambahkan ke tabel program RKT TA ' + S.tahun + ' dengan status Draf. Jalankan sekali saja untuk menghindari baris ganda.',
+      label: 'Ya, Simpan', bahaya: false,
+      onYa: async () => { const k = await simpanRktDraf(); notif(k + ' draf kegiatan disimpan.'); rerender(); }
+    });
+  },
   'impor-rkas-simpan': () => {
     const st = S.impor;
     if (!st || st.step !== 'rkas') return;
