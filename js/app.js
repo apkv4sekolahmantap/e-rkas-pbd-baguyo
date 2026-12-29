@@ -17,6 +17,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
 const pct = (a, b) => (Number(b) > 0 ? (Number(a) / Number(b)) * 100 : 0);
 const fmtPct = v => (Number(v) || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
+const fmtN = (n, d) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: d == null ? 2 : d });
 const fmtJt = n => (Number(n) / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' Jt';
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const BULAN_PANJANG = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -48,6 +49,7 @@ const NAV = [
   { id: 'impor', label: 'Impor Rapor', icon: 'upload_file', peran: 'semua' },
   { id: 'identifikasi', label: 'Identifikasi-Refleksi-Benahi', icon: 'fact_check', peran: 'semua' },
   { id: 'analisis', label: 'Analisis & RKT Draf', icon: 'insights', peran: 'semua' },
+  { id: 'paket', label: 'Dokumen PBD Otomatis', icon: 'auto_awesome', peran: 'semua' },
   { id: 'rkjm', label: 'RKJM', icon: 'calendar_month', peran: 'semua' },
   { id: 'rkt', label: 'RKT/RKS', icon: 'event_note', peran: 'semua' },
   { id: 'rkas', label: 'RKAS', icon: 'account_balance_wallet', peran: 'semua' },
@@ -1471,9 +1473,83 @@ async function simpanRktDraf() {
 }
 
 
+// ============================================================
+// DOKUMEN PBD OTOMATIS: RKT, Stok Opname, Rencana Aksi, Ringkasan
+// Dasar data: Rapor tahun anggaran sebelumnya (TA - 1).
+// ============================================================
+function modelPaket() {
+  const d = S.data, pr = d.profil || {};
+  const pReg = paguSumber('BOSP Reguler'), pKin = paguSumber('BOSP Kinerja');
+  return PBDGEN.build(S.paket.dataBasis, {
+    tahun: S.tahun, sekolah: pr.nama || '', npsn: pr.npsn || '', kepala: pr.kepala_sekolah || '', nip: pr.nip_kepala || '',
+    pagu: pReg || pKin, paguNama: pReg ? 'BOSP Reguler' : 'BOSP Kinerja', target: S.paket.target
+  });
+}
+
+function renderPaket() {
+  if (!S.paket) S.paket = { basis: null, dataBasis: null, target: {} };
+  const basis = S.tahun - 1;
+  if (S.paket.basis !== basis || !S.paket.dataBasis) {
+    return `${viewHead(`Dokumen PBD Otomatis TA ${S.tahun}`,
+      `RKT, stok opname, Rencana Aksi PBD, dan Ringkasan Eksekutif disusun otomatis dari Rapor Pendidikan ${basis}.`)}
+      <section class="card"><div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><strong>Muat data Rapor dasar TA ${basis}</strong>
+          <div class="muted-text">Dokumen TA ${S.tahun} disusun dari capaian Rapor ${basis}. Muat data tersebut terlebih dahulu.</div></div>
+        <button class="btn btn-primary" data-act="paket-muat"><span class="material-symbols-outlined">cloud_download</span>Muat Rapor ${basis}</button>
+      </div></section>`;
+  }
+  const m = modelPaket();
+  if (!m.adaData) {
+    return `${viewHead(`Dokumen PBD Otomatis TA ${S.tahun}`, '')}
+      <section class="card"><div class="card-body">${kosong(`Rapor TA ${basis} belum berisi capaian indikator. Impor Rapor Pendidikan ${basis} terlebih dahulu.`)}</div></section>`;
+  }
+  const sisa = m.pagu - m.totalAlokasi;
+  return `
+  ${viewHead(`Dokumen PBD Otomatis TA ${S.tahun}`,
+    `Dasar: Rapor Pendidikan ${basis}. Semua dokumen mengikuti struktur dokumen RKT, Rencana Aksi, dan Ringkasan Eksekutif TA ${S.tahun}.`,
+    `<button class="btn btn-primary" data-act="paket-terapkan"><span class="material-symbols-outlined">save</span>Terapkan ke RKT &amp; RKAS ${S.tahun}</button>`)}
+  ${!m.pagu ? `<div class="warn-box"><span class="material-symbols-outlined">warning</span><div>Pagu BOS untuk TA ${S.tahun} belum diisi. Isi di menu Pengaturan agar rekap pagu terhitung.</div></div>` : ''}
+  <div class="grid-4 mt-16">
+    ${statCard('account_balance', 'Pagu ' + m.paguNama, rp(m.pagu), `TA ${S.tahun}`)}
+    ${statCard('receipt_long', 'Total rincian ARKAS', rp(m.totalAlokasi), `${m.lines.length} baris belanja`)}
+    ${statCard('savings', 'Belum dialokasikan', rp(sisa), sisa < 0 ? '<strong style="color:var(--danger)">Melebihi pagu</strong>' : 'Tambahkan kegiatan bila masih tersisa')}
+    ${statCard('event_note', 'Kegiatan terpetakan', m.items.length, `${m.items.filter(i => i.warna === 'Merah').length} Merah, ${m.items.filter(i => i.warna === 'Kuning').length} Kuning, ${m.items.filter(i => i.warna === 'Hijau').length} Hijau`)}
+  </div>
+
+  <div class="grid-2 mt-24">
+    <section class="card"><div class="card-head"><div><div class="section-title" style="font-size:18px;line-height:26px">Dokumen yang dihasilkan</div>
+      <div class="section-sub">Unduh untuk disalin ke berkas resmi, atau cetak sebagai PDF.</div></div></div>
+      <div class="card-body" style="display:grid;gap:12px">
+        ${[
+          ['RKT ' + S.tahun, 'Excel: RKT, Rincian ARKAS, Rekap Pagu, Target Kinerja', 'table_view', `<button class="btn btn-outline btn-sm" data-act="paket-xlsx" data-kind="rkt">Unduh Excel</button>`],
+          ['Stok Opname ' + S.tahun, 'Excel: Daftar Barang dan 12 lembar bulanan', 'inventory_2', `<button class="btn btn-outline btn-sm" data-act="paket-xlsx" data-kind="so">Unduh Excel</button>`],
+          ['Rencana Aksi PBD ' + S.tahun, 'PDF: ringkasan, prioritas, Merah, Kuning, Hijau, jadwal', 'picture_as_pdf', `<button class="btn btn-outline btn-sm" data-act="paket-cetak" data-kind="rencana">Cetak / PDF</button>`],
+          ['Ringkasan Eksekutif ' + S.tahun, 'PDF: tujuan, target, prioritas, anggaran, pengesahan komite', 'picture_as_pdf', `<button class="btn btn-outline btn-sm" data-act="paket-cetak" data-kind="ringkasan">Cetak / PDF</button>`]
+        ].map(([j, desc, ico, aksi]) => `<div class="doc-top" style="align-items:center">
+          <span class="doc-ico material-symbols-outlined">${ico}</span>
+          <div class="grow min-0"><div class="doc-title">${esc(j)}</div><div class="muted-text">${esc(desc)}</div></div>${aksi}</div>`).join('')}
+      </div></section>
+
+    <section class="card"><div class="card-head"><div><div class="section-title" style="font-size:18px;line-height:26px">Target Kinerja ${S.tahun}</div>
+      <div class="section-sub">Target awal dihitung dari capaian ${basis}: Merah +20, Kuning +10, Hijau +4. Ubah sesuai kesepakatan.</div></div></div>
+      <div class="card-body"><div class="table-wrap"><table class="table" style="min-width:0">
+        <thead><tr><th>Indikator</th><th class="num">Baseline ${basis}</th><th class="num">Target ${S.tahun}</th></tr></thead>
+        <tbody>${m.targets.map(t => `<tr><td>${esc(t.kode)} ${esc(t.label)}</td><td class="num">${t.baseline == null ? '-' : fmtN(t.baseline, 2)}</td>
+          <td class="num"><input class="input" id="tg_${esc(t.kode).replace(/\./g, '_')}" data-inp="target" data-key="${esc(t.kode)}" type="number" step="any" min="0" max="100"
+            value="${t.target == null ? '' : t.target}" style="width:110px;text-align:right"/></td></tr>`).join('')}</tbody></table></div></div></section>
+  </div>
+
+  <section class="card mt-24"><div class="card-head"><div><div class="section-title" style="font-size:18px;line-height:26px">Draf RKT dan Rincian Belanja</div>
+    <div class="section-sub">${m.rkt.length} kegiatan. Kolom "Membutuhkan Biaya" menentukan baris yang masuk ke RKAS.</div></div></div>
+    <div class="card-body"><div class="table-wrap"><table class="table" style="min-width:1000px">
+      <thead><tr><th>Kode</th><th>Identifikasi Masalah</th><th>Kegiatan Konkret</th><th>Koordinator</th><th>Waktu</th><th>Biaya?</th></tr></thead>
+      <tbody>${m.rkt.map(r => `<tr><td>${esc(r.kodeProgram)}</td><td>${esc(r.identifikasi)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.pj)}</td><td>${esc(r.jadwal)}</td>
+        <td>${r.biaya === 'Ya' ? '<span class="pill pill-diajukan">Ya</span>' : '<span class="pill pill-ok">Tidak</span>'}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+}
+
 const VIEWS = {
   dashboard: renderDashboard, profil: renderProfil, impor: renderImpor,
-  identifikasi: renderIdentifikasi, analisis: renderAnalisis, rkjm: renderRkjm, rkt: renderRkt, rkas: renderRkas,
+  identifikasi: renderIdentifikasi, analisis: renderAnalisis, paket: renderPaket, rkjm: renderRkjm, rkt: renderRkt, rkas: renderRkas,
   persetujuan: renderPersetujuan, realisasi: renderRealisasi, dokumen: renderDokumen, pengaturan: renderPengaturan
 };
 
@@ -1995,6 +2071,50 @@ const ACT = {
   },
   'impor-reset': () => { S.impor = null; rerender(); },
   'set-mode': (el) => { S.filter.analisisMode = el.dataset.val; rerender(); },
+  'paket-muat': async () => {
+    try { S.paket = S.paket || { target: {} }; S.paket.dataBasis = await api('bootstrap', { tahun: S.tahun - 1 }); S.paket.basis = S.tahun - 1; rerender(); }
+    catch (e) { notif(e.message, 'error'); }
+  },
+  'paket-xlsx': async (el) => {
+    const m = modelPaket();
+    const so = el.dataset.kind === 'so';
+    try {
+      const r = await api('ekspor_tabel', { nama: (so ? 'Stok Opname ' : 'RKT ') + S.tahun, sheets: so ? PBDGEN.sheetsStokOpname(m) : PBDGEN.sheetsRkt(m), format: 'xlsx' });
+      unduhBase64(r.nama, r.mime, r.base64);
+      notif('Berkas siap diunduh.');
+    } catch (e) { notif(e.message, 'error'); }
+  },
+  'paket-cetak': (el) => {
+    const m = modelPaket();
+    const html = el.dataset.kind === 'ringkasan' ? PBDGEN.htmlRingkasan(m) : PBDGEN.htmlRencana(m);
+    const w = window.open('', '_blank');
+    if (!w) return notif('Izinkan jendela pop-up untuk mencetak dokumen.', 'error');
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 400);
+  },
+  'paket-terapkan': () => {
+    const m = modelPaket();
+    konfirmasi({
+      judul: `Terapkan paket ke RKT & RKAS TA ${S.tahun}?`,
+      pesan: `${m.rkt.length} program dan ${m.lines.length} baris RKAS akan menggantikan RKT dan RKAS TA ${S.tahun} yang sudah ada.`,
+      label: 'Ya, Terapkan', bahaya: true,
+      onYa: async () => {
+        const r = await api('program_rkas_impor', {
+          tahun: S.tahun,
+          program: m.rkt.map(x => ({ indikator: x.indikator, program: x.program, kegiatan: x.kegiatan, pj: x.pj, jadwal: x.jadwal,
+            sumber_daya: x.sumber, kode_program: x.kodeProgram, penjelasan: x.penjelasan, biaya: x.biaya, target: '' })),
+          rkas: m.lines.map(l => ({ indikator: l.indikator, program: l.program, kegiatan: l.kegiatan, kode_kegiatan: l.kode,
+            kode_rekening: '', uraian: l.uraian, volume: l.volume, satuan: l.satuan, harga: l.harga, bulan: l.bulan, komponen: l.komponen })),
+          sumber_dana: m.paguNama
+        });
+        await muatData(S.tahun);
+        notif(r.message);
+        rerender();
+      }
+    });
+  },
   'hapus-semua': () => bukaHapusSemua(),
   'konfirm-hapus-semua': async () => {
     const btn = $('#btnHapusSemua');
@@ -2119,6 +2239,7 @@ const CHG = {
 
 const INP = {
   cari: (el) => { S.filter[el.dataset.key] = el.value; rerender(); },
+  target: (el) => { S.paket.target[el.dataset.key] = el.value; rerender(); },
   filter: (el) => {
     const scope = el.dataset.scope, key = el.dataset.key;
     S.filter[scope] = Object.assign({}, S.filter[scope], { [key]: el.value });
